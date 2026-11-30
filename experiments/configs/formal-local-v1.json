@@ -1,0 +1,15 @@
+{
+  "kind": "formal-local-v1",
+  "sample_count": 96,
+  "repeats": 1,
+  "warmup_pairs": 2,
+  "seed": 43,
+  "delta": 0.05,
+  "modes": ["plaintext", "ckks"],
+  "serialization_diagnostic": true,
+  "protocol": "A1-v2-formal-local-v1",
+  "bootstrap_seed": 44,
+  "bootstrap_iterations": 2000,
+  "independent_process_runs": 5,
+  "selection_reason": "16-pair pilot: all success, about 77ms CKKS e2e and <0.7GiB sampled RSS; 5 sequential processes x 96 fixed unique test rows is a bounded precision study; no p95/p99 at per-run n=96"
+}

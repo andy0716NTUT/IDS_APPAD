@@ -1,0 +1,13 @@
+{
+  "kind": "pilot",
+  "sample_count": 16,
+  "repeats": 1,
+  "warmup_pairs": 2,
+  "seed": 43,
+  "delta": 0.05,
+  "modes": ["plaintext", "ckks"],
+  "serialization_diagnostic": true,
+  "protocol": "A1-v2",
+  "bootstrap_seed": 44,
+  "bootstrap_iterations": 2000
+}

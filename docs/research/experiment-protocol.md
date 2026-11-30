@@ -1,4 +1,26 @@
-# IDS_APPAD A1 v1 實驗方法與驗收規格
+# IDS_APPAD A1 v2 實驗方法與驗收規格
+
+## 2026-11-30 v2 修訂（優先於下方保留的 v1 歷史內容）
+
+原 v1 完整備份：`history/experiment-protocol-v1.md`。本次使用者 `autonomous-mandate.md` 已授權自主方法判斷、程式修改、pilot 與正式本機實驗，取代下文所有逐階段核准點；沒有遠端發布授權。A0/A1 不重做。
+
+### 變更、原因與影響
+
+- 既有 CSV 的 provenance／授權 UNKNOWN，不以假設補齊。新建有明確生成程式的合成應用層 session 資料供量測驗證及受控實驗，不宣稱是真實封包或企業 IDS 效能。既有模型與資料均不覆寫。合成資料標籤來自具重疊的潛在事件機制；敏感旗標使用獨立 RNG 分配，不進模型。模型學得的是已知生成機制，此限制必須隨結果揭露。
+- 四特徵主模型依既有順序，另做刪除 User ID 的 ablation；兩者共享固定使用者切分。預先指定 70/15/15 使用者分組、seed 42，標籤與列鍵不進 scaler；MinMaxScaler 僅 fit 訓練列。固定數字 ID 僅是合成分組代號，不學編碼。近重複規則：不含 ID/標籤的 duration、score 四捨五入至 6 位，failed_attempts 精確相等；跨 split 命中則停止，不能按測試表現改 seed。這只排除近乎相同數值，不排除一般相近行為。
+- 新模型 max_iter=1000，lbfgs、無 class_weight，降低未收斂風險；保留迭代數及 warnings。這是可追溯新模型，不是原部署模型的重現。閾值維持 0.5，不調參以追求測試結果。
+- 新增嚴格 `encrypt_input → evaluate_encrypted → client decrypt` 入口。密文運算失敗直接記 failure，無 fallback；舊 Demo 的 clipping、rounding、warning fallback API 保持相容。原始 CKKS 分數不裁切。分別分析 plain sigmoid 與 plain cubic 的差，以及 plain cubic 與 CKKS 的差，避免把多項式近似誤差全歸咎 CKKS 數值誤差。
+- CKKS 安全參數維持 degree 16384、bits [60,40,40,40,40,60]、scale 2^40，scalar packing。n_threads=1 以限制主機資源，非降低安全性。保留原始額外 zero ciphertext 與 Galois keys 建立，未做事前效能優化。TenSEAL context 建立本身含預設金鑰，不能拆稱純 context 或純 keygen；額外 Galois／relin 呼叫另測。
+- 計時所有階段保留 ns 起訖。E2E 從記憶體 session 前處理到分類完成，檔案 I/O、資源紀錄寫出、指標分析不在 E2E。獨立 serialization diagnostic 在 E2E **之後**，含四有效欄位的實際 byte size，輔助 zero ciphertext 大小另列。本機不需要 serialization，也沒有網路。冷初始化、暖機、steady 分開。第一筆請求屬 warmup，另保留，不把 cold constructor 加至 steady。
+- 每個模型準備與 benchmark 都建立唯一目錄，先寫 running manifest，逐列 JSONL flush/fsync，每對完成 checkpoint；中斷 run 保留 running，不納入完整 run 結論。程式即使未 commit 也保存實際研究源碼及 config SHA256，模型採可稽核 JSON（無 pickle 執行風險）。
+
+### Pilot 與統計預設定
+
+`configs/pilot-v1.json`（repo 的 experiments/ 下）預先指定 16 個不重複 held-out rows、2 對暖機、1 process、兩模式順序平衡、seed 43。delta=0.05，bootstrap seed44、2000 iterations。Pilot 僅用於資源／工具驗證，不作正式效能結論。正式矩陣依 pilot 成本在執行前另存配置與決策，不混用 pilot。分類全 test set 的 n 與 CKKS 固定隨機子集分開；同一子集跨 run 不增加獨立分類 n。有效配對與失敗分母、按類別 coverage 必須揭露。
+
+分布報 n/mean/median/sample-SD/IQR/min/max；n>=100 才報 p95，n>=1000 才報 p99。延遲以獨立 process run 為 bootstrap 單位（少於 5 runs 不報 CI）；classification 以使用者為單位（少於 10 groups 不報 CI）。PR-AUC 明確定義為 Average Precision，非梯形積分。ROC/PR 需要兩類，零分母為 null。沒有性能優勢假設或可接受 CKKS 誤差門檻。較慢成功結果不排除。資源值是 10ms 抽樣整個程序 run 的 observed RSS peak 及程序 CPU，包含初始化、diagnostic、checkpoint 與 sampler，不能聲稱每 route 的純推論 peak。無併發、queue 或實際網路數據時不產生其圖表。
+
+下方為 v1 保留背景；狀態與人工關卡文字只描述歷史，不重新生效。
 
 **交付路徑** `docs/research/experiment-protocol.md`
 **狀態** 有人監督的本機文件驗收，範圍限 A1 方法與實驗矩陣。核准卡的樣本數與重複次數欄位 `1` 用於文件計數。正式樣本數、重複次數、暖機次數與環境實際值待另行核准的 pilot 確定。本文件無正式量測結果。

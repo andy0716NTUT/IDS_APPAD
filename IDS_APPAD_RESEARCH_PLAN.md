@@ -1,5 +1,7 @@
 # IDS_APPAD｜研究品質改善與實驗驗證計畫
 
+> 2026-11-30 v2 生效：本次使用者完整指令見 `docs/research/autonomous-mandate.md`。自主開發、方法修訂、pilot、正式本機實驗與本機 commit 已授權，不再使用下方 v1 的逐階段人工關卡；遠端發布仍未授權。v1 全文保存在 `docs/research/history/research-plan-v1.md`。下方保留歷史研究原理與階段名稱，遇到權限或進度衝突以本段及本次指令為準。工作狀態以 PROGRESS.md／RESEARCH_LOG.md 為準，方法版本依 experiment-protocol.md。
+
 版本：v1.0 草案｜優先級：P0｜建議投入：45%（與 NetGuard 並行）
 
 ## 1. 定位與目標

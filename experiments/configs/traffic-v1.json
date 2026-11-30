@@ -1,0 +1,11 @@
+{
+  "count": 40,
+  "users": 200,
+  "seed": 47,
+  "anomaly_ratio": 0.2,
+  "sensitive_ratio": 0.5,
+  "scenarios": ["steady", "poisson", "burst", "periodic"],
+  "rates": [5.0, 40.0],
+  "warmup_pairs": 2,
+  "note": "Sequential local replay, one reused CKKS context. No HTTP, packets, concurrent requests or label-quality claim. Flags choose plaintext/full-four-feature CKKS. Model fixed before replay."
+}

@@ -17,7 +17,7 @@ def encryptor():
 
 @pytest.fixture()
 def server_from_model():
-    """Load TrainedModelServer from the real lr_model.joblib."""
+    """Load the explicit synthetic integration model from conftest.py."""
     return TrainedModelServer()
 
 
@@ -100,7 +100,7 @@ def test_infer_unknown_fields_ignored(server_from_weights):
 # ---------------------------------------------------------------------------
 
 def test_infer_mixed_payload_decrypts_correctly(server_from_weights, encryptor):
-    """Mixed payload with Paillier encrypted fields should produce correct z after decryption."""
+    """Mixed payload with CKKS encrypted fields produces the correct logit."""
     enc_user_id = encryptor.encrypt(100.0)
 
     payload = {
@@ -115,10 +115,10 @@ def test_infer_mixed_payload_decrypts_correctly(server_from_weights, encryptor):
     }
     z_enc = server_from_weights.infer(payload)
 
-    # z_enc is a Paillier ciphertext. Decrypt to verify.
+    # Client decrypts the CKKS ciphertext to verify.
     z_plain = encryptor.decrypt(z_enc)
     # z = -1.0 + 0.5*2 + 1.0*3 + (-0.3)*10 + 0.0*100 = 0.0
-    assert abs(z_plain - 0.0) < 0.1  # Paillier has some floating point noise
+    assert abs(z_plain - 0.0) < 0.1
 
 
 def test_infer_encrypted_with_nonzero_weight(encryptor):

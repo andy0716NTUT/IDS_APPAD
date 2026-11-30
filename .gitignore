@@ -46,3 +46,10 @@ output_results/privacy_ratio_plots/
 
 # Local runtime logs/temp
 *.log
+
+# Local research tools, locks, private artifacts and resumable runs
+.tools/
+.research-runtime/
+results/raw/
+results/private/
+experiments/__pycache__/
