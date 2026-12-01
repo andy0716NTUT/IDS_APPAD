@@ -1,0 +1,11 @@
+{
+  "matrix_manifest_sha256": "08a63af6066277afde09f22ee57c1da09e29997701eab6dd3ea8774ed02e929f",
+  "source_sha256": "8be52a19a655bd97c251dfd9e21aeaee76697f486cbd6ff100b528628eebc308",
+  "summary_sha256": "c701198f9a65c558643e49281434025b7bede13db42049525145f80941d14e95",
+  "figure_sha256": {
+    "count-and-sensitive-load.png": "2c3a29d445f33661d978762c41f7068e6318efba56160d9fae620c55a5c42f29",
+    "count-and-sensitive-load.svg": "9a291d4289e81327c19ec58f24f6d103676975f73ac37dd5963657497a6ff9db",
+    "field-count-cost.png": "ba6af011ab9cb75a9c61641578669137023d8141ae30ee1496811e66f26be57d",
+    "field-count-cost.svg": "aaf12e8df2a41bde720f18941885d345810e0fe3b7021e1a5d2cac77360a13b7"
+  }
+}

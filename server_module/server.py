@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import subprocess
 import sys
+from threading import Lock
 from pathlib import Path
 from typing import Any, Dict
 
@@ -76,11 +77,22 @@ class LRModelServer:
             self.weights[internal_name] = float(coefs[i])
         self.bias: float = intercept
 
-        # Reuse CKKS inference implementation but force trained model weights.
-        self.ckks_model = LogisticRegressionCKKS(
-            weights=self.weights,
-            bias=self.bias,
-        )
+        # Plaintext and externally encrypted payload inference do not need a
+        # local secret context. Create one only for the explicit local CKKS API.
+        self._ckks_model: LogisticRegressionCKKS | None = None
+        self._ckks_lock = Lock()
+
+    @property
+    def ckks_model(self) -> LogisticRegressionCKKS:
+        if self._ckks_model is None:
+            with self._ckks_lock:
+                if self._ckks_model is None:
+                    self._ckks_model = LogisticRegressionCKKS(weights=self.weights, bias=self.bias)
+        return self._ckks_model
+
+    @ckks_model.setter
+    def ckks_model(self, model: LogisticRegressionCKKS) -> None:
+        self._ckks_model = model
 
     @staticmethod
     def _train_model(model_path: Path) -> None:
@@ -115,10 +127,8 @@ class LRModelServer:
         instance.model = None
         instance.weights = dict(weights)
         instance.bias = float(bias)
-        instance.ckks_model = LogisticRegressionCKKS(
-            weights=instance.weights,
-            bias=instance.bias,
-        )
+        instance._ckks_model = None
+        instance._ckks_lock = Lock()
         return instance
 
     def predict_proba_plain(self, record: Dict[str, Any]) -> float:

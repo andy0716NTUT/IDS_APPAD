@@ -51,6 +51,8 @@ def validate_config(config):
         raise ValueError("invalid trial counts")
     if set(config["modes"]) != {"plaintext", "ckks"} or len(config["modes"]) != 2:
         raise ValueError("paired plaintext and ckks required")
+    if not isinstance(config.get("encrypted_field_count",4),int) or not 1 <= config.get("encrypted_field_count",4) <= 4:
+        raise ValueError("encrypted_field_count must be an integer in 1..4")
 
 
 def run_benchmark(model_path, config_path, output=ROOT / "results/raw"):
@@ -63,7 +65,7 @@ def run_benchmark(model_path, config_path, output=ROOT / "results/raw"):
             "command": ["python", "-m", "experiments.benchmark", "--model", str(Path(model_path).relative_to(ROOT)),
                         "--config", str(config_path.relative_to(ROOT))],
             "config_sha256": sha256(config_path), "model_sha256": sha256(model_path), "environment": environment(),
-            "scenario": "local_four_feature_full_encryption", "timer": "perf_counter_ns",
+            "scenario": "local_four_feature_full_encryption" if config.get("encrypted_field_count",4)==4 else "local_partial_feature_encryption", "timer": "perf_counter_ns",
             "fallback_policy": "disabled_fail_closed", "threshold": .5,
             "serialization_in_e2e": False, "network": None,
             "statistical_unit": "unique held-out row for classification; independent process run for latency CI"}
@@ -74,6 +76,9 @@ def run_benchmark(model_path, config_path, output=ROOT / "results/raw"):
             model = json.loads(Path(model_path).read_text(encoding="utf-8"))
         if len(model["features"]) != 4:
             raise ValueError("main benchmark requires all four model features")
+        encrypted_features = model["features"][:config.get("encrypted_field_count",4)]
+        info["encryption_contract"] = {"fields": encrypted_features, "all_model_inputs_encrypted": len(encrypted_features)==4,
+                                       "note": "partial-feature cost ablations are not the full-privacy main condition"}
         records = generate(WorkloadConfig(**model["training_config"]["workload"]))
         members = set(model["test_sample_keys"])
         records = [r for r in records if r["sample_key"] in members]
@@ -111,9 +116,10 @@ def run_benchmark(model_path, config_path, output=ROOT / "results/raw"):
                                        "pair_key": f"{temperature}/{repeat}/{record['sample_key']}",
                                        "sample_key": record["sample_key"], "group_key": f"synthetic-group-{record['user_id']}",
                                        "label": record["label"], "attempt": 1, "repeat": repeat,
-                                       "order": order_index, "requested_mode": mode, "actual_path": mode,
+                                       "order": order_index, "requested_mode": mode,
+                                       "actual_path": ("ckks_partial_features" if len(encrypted_features)<4 else "ckks_full") if mode=="ckks" else "plaintext",
                                        "temperature": temperature, "status": "success", "fallback": False,
-                                       "requested_encrypted_fields": model["features"] if mode == "ckks" else [],
+                                       "requested_encrypted_fields": encrypted_features if mode == "ckks" else [],
                                        "encrypted_fields": [],
                                        "packing": "one_scalar_per_ciphertext" if mode == "ckks" else None,
                                        "batch_size": 1, "threshold": .5, "timings": {}, "score": None,
@@ -132,7 +138,7 @@ def run_benchmark(model_path, config_path, output=ROOT / "results/raw"):
                                         else:
                                             current_stage = "encryption"
                                             with stage(row["timings"], "encryption"):
-                                                prepared = ckks.encrypt_input(numeric, set(model["features"]))
+                                                prepared = ckks.encrypt_input(numeric, set(encrypted_features))
                                                 row["encrypted_fields"] = list(prepared.values)
                                             current_stage = "inference"
                                             with stage(row["timings"], "inference"):

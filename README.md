@@ -1,5 +1,13 @@
 # IDS_APPAD
 
+## 可重現研究入口（2026-12-01）
+
+後續研究已接續至獨立本機分支，原Demo與歷史結果保留。研究工具請使用 `python -m experiments.run --help`；本機環境為 `.venv-research/Scripts/python.exe`。方法與命令見 [重現 SOP](docs/research/reproducibility.md)，目前狀態見 [PROGRESS](PROGRESS.md)，成果見 [離線 Research Dashboard](dashboard/index.html) 與 [研究所書審摘要](docs/research/admissions-summary.md)。
+
+**舊 `traffic_generation/core/traffic_benchmark.py` 的兩路皆使用明文推論，不能作為CKKS效能證據。** 新研究以strict CKKS API、逐次JSONL及manifest區分真密文／失敗，保留原始分數。所有目前分類與效能結果限受控合成應用session，不宣稱真實企業流量能力；原始cubic分數有超出[0,1]的結果，詳見 [研究限制](docs/research/research-limitations.md)。
+
+官方五小時本機自動化已啟用；需要主機及desktop app執行，互斥與驗收狀態見 [排程說明](docs/research/scheduling.md)。不使用Codex Bridge，也沒有遠端push／部署。
+
 APPAD（Adaptive Privacy-Preserving Anomaly Detection）實作專案：在異常偵測流程中，根據資料敏感度動態決定明文或加密處理。
 
 ## 專案目標

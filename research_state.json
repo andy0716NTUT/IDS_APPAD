@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-01T08:49:09.850293+08:00",
+  "mode": "MAINTENANCE",
+  "phase": "Phase 8 local research complete with explicit limits",
+  "branch": "codex/research-2026-11-30",
+  "handover_sha": "5553048c031bd6a14a67a166bab973422bb5f1cc",
+  "formal_measurement_git_sha": "19ce64c",
+  "current_head_instruction": "Read git rev-parse HEAD; committed state cannot contain its own commit SHA. Runtime checkpoint records observed current HEAD.",
+  "authoritative_evidence_index": "results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json",
+  "tests": {
+    "passed": 84,
+    "artifact": "results/processed/test-results-20261201-final.xml"
+  },
+  "schedule": {
+    "id": "ids-appad",
+    "status": "ACTIVE",
+    "interval_hours": 5,
+    "timezone": "Asia/Taipei",
+    "observed_trigger": "official automation memory persisted 2026-12-01T04:32:03+08:00; skipped active root research lock",
+    "evidence": "results/processed/schedule-verification-20261201T004448Z-5d644a4c/verification.json",
+    "desktop_required": true
+  },
+  "completed": [
+    "A0/A1 reused without rerun",
+    "strict real CKKS stages and public-only evaluator",
+    "train-only scaler and user-disjoint synthetic quality / User ID ablation",
+    "5 independent formal processes x96 fixed unique test rows",
+    "four arrival scenarios and actual replay",
+    "sample count / encrypted field count / sensitivity ratio matrix",
+    "measured plaintext lazy context optimization",
+    "two-client real loopback context isolation",
+    "raw JSONL, immutable run IDs, manifests and checkpoints",
+    "statistics, PNG/SVG figures, offline dashboard and research/admissions reports"
+  ],
+  "conditional_backlog": [
+    {
+      "id": "real-data-external-validity",
+      "status": "BLOCKED",
+      "reason": "historical dataset provenance/license and model training manifest unknown",
+      "resume_only_when": "new verified provenance/license and model/data evidence exists"
+    },
+    {
+      "id": "external-http-deployment",
+      "status": "OUT_OF_VERIFIED_SCOPE",
+      "reason": "no TLS, authentication or external deployment authorization; context ID is routing only",
+      "resume_only_when": "concrete deployment requirement and verified security conditions"
+    },
+    {
+      "id": "native-operational-observation",
+      "status": "MAINTENANCE",
+      "reason": "actual overlap skip verified; no claim about shutdown/missed-run behavior or complete unlocked automatic research run"
+    }
+  ],
+  "next_action": "Acquire research lock, inspect current Git/source/evidence. If no new research-relevant evidence, do not repeat experiments or add features; record no-op in automation memory and release lock.",
+  "privacy": "No keys, contexts, ciphertext bodies, real PII or unknown-license datasets included in version control.",
+  "final_integrity_verification": "results/processed/verification-20261201T005344Z-7e5aebbc/verification.json",
+  "browser_qa": {
+    "images_loaded": 12,
+    "images_total": 12,
+    "horizontal_overflow": false,
+    "scope": "Chrome desktop; responsive CSS present, no separate mobile viewport claim",
+    "preview_server": "stopped"
+  }
+}

@@ -158,3 +158,29 @@ def test_real_model_infer_reasonable(server_from_model):
     # z should be a finite number, not NaN or Inf
     assert z == z  # not NaN
     assert abs(z) < 100  # reasonable range
+
+
+def test_plain_constructor_never_initializes_he(monkeypatch):
+    def forbidden(**_):
+        raise AssertionError("plaintext must not generate HE keys")
+    monkeypatch.setattr("server_module.server.LogisticRegressionCKKS", forbidden)
+    server = TrainedModelServer.from_weights({"x": 2.0}, bias=-1)
+    assert server.predict_proba_plain({"x": .5}) == .5
+    assert server.infer({"plain": {"x": .5}, "encrypted": {}}) == 0
+
+
+def test_ckks_model_initializes_once_and_reuses_weights(monkeypatch):
+    calls = []
+    sentinel = object()
+    def constructor(**kwargs):
+        calls.append(kwargs)
+        return sentinel
+    monkeypatch.setattr("server_module.server.LogisticRegressionCKKS", constructor)
+    server = TrainedModelServer.from_weights({"x": 2.0}, bias=-1)
+    assert server.ckks_model is server.ckks_model is sentinel
+    assert calls == [{"weights": {"x": 2.0}, "bias": -1.0}]
+
+
+def test_missing_explicit_model_still_fails(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        TrainedModelServer(model_path=tmp_path/"does-not-exist.joblib")

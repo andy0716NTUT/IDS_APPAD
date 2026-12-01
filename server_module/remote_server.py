@@ -6,6 +6,7 @@ to a remote Flask server instead of running locally.
 from __future__ import annotations
 
 from typing import Any, Dict
+from time import perf_counter_ns
 
 import requests
 
@@ -32,6 +33,8 @@ class RemoteLRModelServer:
         self.ckks_context = ckks_context
         self.timeout = timeout
         self._context_uploaded = False
+        self._context_id: str | None = None
+        self.last_request_metrics: dict[str, Any] = {}
 
     # -- Public context upload ------------------------------------------------
 
@@ -54,6 +57,11 @@ class RemoteLRModelServer:
             raise RemoteInferenceError(
                 f"Failed to upload CKKS context: {resp.status_code} {resp.text}"
             )
+        response_data = resp.json()
+        context_id = response_data.get("context_id") if isinstance(response_data, dict) else None
+        if context_id is not None and not isinstance(context_id, str):
+            raise RemoteInferenceError("Invalid context identifier from server")
+        self._context_id = context_id
         self._context_uploaded = True
 
     # -- ModelServerLike interface --------------------------------------------
@@ -65,13 +73,23 @@ class RemoteLRModelServer:
         if has_encrypted:
             self._ensure_context_uploaded()
 
+        self.last_request_metrics = {}
+        started = perf_counter_ns()
         wire = serialize_payload(payload)
+        self.last_request_metrics["serialization_ns"] = perf_counter_ns() - started
 
+        started = perf_counter_ns()
         resp = requests.post(
             f"{self.base_url}/infer",
             json=wire,
             timeout=self.timeout,
+            **({"headers": {"X-APPAD-Context": self._context_id}} if has_encrypted and self._context_id else {}),
         )
+        self.last_request_metrics["http_roundtrip_ns"] = perf_counter_ns() - started
+        body = getattr(getattr(resp, "request", None), "body", None)
+        self.last_request_metrics["request_body_bytes"] = len(body.encode("utf-8") if isinstance(body, str) else body) if isinstance(body, (str,bytes)) else None
+        content = getattr(resp, "content", None)
+        self.last_request_metrics["response_body_bytes"] = len(content) if isinstance(content, bytes) else None
 
         if resp.status_code != 200:
             raise RemoteInferenceError(
@@ -79,4 +97,7 @@ class RemoteLRModelServer:
             )
 
         result_data = resp.json()
-        return deserialize_result(result_data, self.ckks_context)
+        started = perf_counter_ns()
+        result = deserialize_result(result_data, self.ckks_context)
+        self.last_request_metrics["deserialization_ns"] = perf_counter_ns() - started
+        return result

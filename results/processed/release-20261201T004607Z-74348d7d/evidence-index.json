@@ -1,0 +1,50 @@
+{
+  "status": "local_research_complete_with_stated_limits",
+  "created_at": "2026-12-01T08:46:07.464794+08:00",
+  "protocol": "A1-v2",
+  "primary_analysis": "analysis-20261130T160626Z-f9a574b2",
+  "supplement_analysis": "supplement-20261130T160651Z-446d7c44",
+  "matrix_analysis": "matrix-analysis-20261130T160656Z-8a966a38",
+  "raw_run_manifest_sha256": {
+    "model-20261130T153726Z-2aa2977d": "733faf3cd572a8a96473a7133ee95e08878cadfa467d09a2ebe0cddd232f9bec",
+    "formal-local-v1-20261130T154532Z-ecedd582": "8a7373d5e0f952e488d4691c598a289263d4ba41b58cdac01fe8bbc22149b505",
+    "formal-local-v1-20261130T154548Z-7ed6da3a": "16ed4e169a45738e73e77038149222248ce80e65ddf74f66dd42e382c9e3e360",
+    "formal-local-v1-20261130T154604Z-3836833c": "ec175336da37a9a64c8f7ec195b34b888341f9a21b4f352ebf3562c7e920f12b",
+    "formal-local-v1-20261130T154621Z-5597bde9": "240c4435c447d6ffd2dcd7f605ff436c5484bc2bf8c6d7f7f793fb28c8b1f684",
+    "formal-local-v1-20261130T154637Z-9c374969": "6e119cb5ff83e60965181fbb0bec86dea595d63225f665dbffbabad9d96e5d09",
+    "traffic-20261130T154714Z-488846a8": "f42800b515d577ed29e845c78dae72f0f7baeda82721166f267657d2ff5e52d5",
+    "init-before-20261130T154913Z-edbe4d39": "fbb2f9adb6e9431696c56c9e165c2035abeb632d55b42bf7999e93f69a454dec",
+    "init-after-20261130T155003Z-bd25ea44": "63be6438872f25f70d29b031f16459f50280834e2eb17bb41e8dea5ccb79b8d3",
+    "matrix-v1-20261130T160058Z-f130ee93": "08a63af6066277afde09f22ee57c1da09e29997701eab6dd3ea8774ed02e929f",
+    "http-loopback-smoke-20261130T155708Z-8deb2df4": "39d8fe9ef9ca21a02ba02c05ed8cf7b30adfba3b29d39e05dd52ead26430bac0",
+    "matrix-fields1-n8-20261130T160102Z-41c36e7a": "9ceb20e46406d39e00871c9815012d9d0e74e4621ef880a6389ec95ea004cd2e",
+    "matrix-fields2-n8-20261130T160108Z-bfa57b68": "16bfde2acf0be07f5fae99e6075eaa7a4fd7b3c8c72e521a5f2c960d0294ae7c",
+    "matrix-fields4-n8-20261130T160114Z-2a65ee04": "cd117f6b1437e21a7d5ec843cae3b780d81e86920a46139547975ee852a5b429",
+    "matrix-fields1-n32-20261130T160121Z-d1f896d2": "484fd6cab05b1265cea507fed6c1faf99beeac9363a67ebe9496d3642bee977e",
+    "matrix-fields2-n32-20261130T160128Z-c3c39c05": "7781a2f1ada2f1dbd93a02389671ff8662f47cdf7f529e538b1f348dde4b5fd5",
+    "matrix-fields4-n32-20261130T160136Z-48f0ddf2": "f449c4fd3da47a4de8c87c690c1da935a7864b8a5fdae69598fd47a8282ca46a",
+    "traffic-20261130T160146Z-d8a321e8": "6f4c68012fc26f1128d4ffe7caeae37edba4f0194d93d8f4ee5d0b07eeb1dc8a",
+    "traffic-20261130T160154Z-b25e2a21": "48a908ccc9b7b2ad9cb44928e160c512731b2d0f70d312847a0dd60b6ad41cb7",
+    "traffic-20261130T160201Z-9e3d408d": "e82fc5f5ca1728d7ca97fce93587bbfcda6a7ed9dfa5456f38fe998924384a22"
+  },
+  "analysis_summary_sha256": {
+    "analysis-20261130T160626Z-f9a574b2": "bc369f46af4cedb143ebbb662208fbeb0768e34e985bc1286e3ce563264a9b71",
+    "supplement-20261130T160651Z-446d7c44": "ea0719329666260bcceccbe2c6cb9969658e1c0f7cd1def4153fbc77fa619e8d",
+    "matrix-analysis-20261130T160656Z-8a966a38": "50ff70c2857c2b567ca3704ffa0359f52edd2c8b2eed8b62fdd43e38b5e891a2"
+  },
+  "http_correctness": {
+    "run": "http-loopback-smoke-20261130T155708Z-8deb2df4",
+    "attempted": 8,
+    "successful": 8,
+    "max_absolute_score_error": 6.410844432536145e-07,
+    "server_has_secret_context": false
+  },
+  "limitations": [
+    "synthetic events, not real network IDS validation",
+    "unknown historical dataset provenance/license",
+    "17/96 raw cubic scores outside [0,1]",
+    "single machine, short time window",
+    "HTTP identifiers are not authentication; no external deployment",
+    "native run memory verifies actual trigger and lock-skip; exact start, missed-run policy and GUI-closed operation not independently verified; desktop app must remain running"
+  ]
+}

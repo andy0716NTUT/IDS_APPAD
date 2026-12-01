@@ -1,0 +1,26 @@
+{
+  "source_artifacts": {
+    "results/raw/model-20261130T153726Z-2aa2977d": "733faf3cd572a8a96473a7133ee95e08878cadfa467d09a2ebe0cddd232f9bec",
+    "results/raw/formal-local-v1-20261130T154532Z-ecedd582": "8a7373d5e0f952e488d4691c598a289263d4ba41b58cdac01fe8bbc22149b505",
+    "results/raw/formal-local-v1-20261130T154548Z-7ed6da3a": "16ed4e169a45738e73e77038149222248ce80e65ddf74f66dd42e382c9e3e360",
+    "results/raw/formal-local-v1-20261130T154604Z-3836833c": "ec175336da37a9a64c8f7ec195b34b888341f9a21b4f352ebf3562c7e920f12b",
+    "results/raw/formal-local-v1-20261130T154621Z-5597bde9": "240c4435c447d6ffd2dcd7f605ff436c5484bc2bf8c6d7f7f793fb28c8b1f684",
+    "results/raw/formal-local-v1-20261130T154637Z-9c374969": "6e119cb5ff83e60965181fbb0bec86dea595d63225f665dbffbabad9d96e5d09"
+  },
+  "analysis_source_sha256": "45e30d4df132d55ed55576845457f7e1f9135c1502329c19f6766de720d10c59",
+  "summary_sha256": "37bd0ecf2b043c307f136e93cc314b1ec6ad9e48b2b624decc580a4a950b9e25",
+  "figure_sha256": {
+    "ckks-stages.png": "a55836e506783348bb6110a8780ac0197bc3226329b2c1431ec2d1de692c1c3e",
+    "ckks-stages.svg": "7f9770cbfc1a5a93bd1d0a6687053ad91ed51840d2ace78666c43b9b62f85b2c",
+    "classification-curves.png": "f311cff24bec2743458b3d9d378c3076e37d873a9a07d2537e8ecaf3227289c1",
+    "classification-curves.svg": "c8ab1b83f776c50fb84d796f8e327e63f67f0b8baf7c0a7b0530e2cab7e81927",
+    "latency-boxplot.png": "225be42d4f493012ba73879d436f908547bf1d27b89731b2fb6cdb8f488e4432",
+    "latency-boxplot.svg": "65673ac66c7459275d18568eba2c53ddd5e1737216d5f5e39fc8a84bbb4fd094",
+    "latency-ecdf.png": "87a9282948c85b822428e6d3cf19dcdf2ca31a33974b21f36311363ab48a5be7",
+    "latency-ecdf.svg": "79b4d76eaecf81e9bd49c70fe4c48c4871d15839e4698fd3e57c1864c6a2b8f6",
+    "paired-confusion.png": "a661f87b55d3662dbd16f745e877ae91810c1be471dfa614f8302eb52736b16b",
+    "paired-confusion.svg": "2d49cce99dfebfb9660808404d24cc03c893aeec283f0d7c8d7c299975a66785",
+    "score-consistency.png": "3d90a1f975ac79bd63f3853319650ac94d449671607703bfec36d835af35107d",
+    "score-consistency.svg": "330e1bef00139a7aa17532a5762755b0e6b000ede0e622cb3903f34cb7cf6fa5"
+  }
+}

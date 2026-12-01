@@ -12,6 +12,7 @@ from experiments.common import append_jsonl, stage
 from experiments.model import metrics, split_users
 from experiments.research_lock import ResearchLock
 from experiments.workload import WorkloadConfig, generate, manifest
+from experiments.benchmark import validate_config
 
 
 @pytest.mark.parametrize("scenario", ["steady", "poisson", "burst", "periodic"])
@@ -69,6 +70,14 @@ def test_metrics_raw_threshold_and_undefined_denominators():
     assert metrics([0, 1], [.1, .2])["precision"] is None
     with pytest.raises(ValueError):
         metrics([0, 1], [.1, float("nan")])
+
+
+@pytest.mark.parametrize("fields", [1,2,4])
+def test_benchmark_field_coverage_contract(fields):
+    base={"sample_count":8,"repeats":1,"warmup_pairs":2,"modes":["plaintext","ckks"],"encrypted_field_count":fields}
+    validate_config(base)
+    for invalid in [0,5,"4",None]:
+        with pytest.raises(ValueError):validate_config({**base,"encrypted_field_count":invalid})
 
 
 def test_lock_exclusion_and_process_exit_release(tmp_path):

@@ -5,8 +5,10 @@ import argparse
 from collections import Counter, defaultdict
 import html
 import json
+import os
 from pathlib import Path
 
+os.environ.setdefault("MPLCONFIGDIR", str(Path(__file__).resolve().parents[1] / ".research-runtime/matplotlib"))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -68,8 +70,8 @@ def verify_artifacts(path, manifest, field):
 
 
 def build(model_run, run_paths):
-    model_run = Path(model_run)
-    run_paths = [Path(p) for p in run_paths]
+    model_run = Path(model_run).resolve()
+    run_paths = [Path(p).resolve() for p in run_paths]
     if len(set(map(str, run_paths))) != len(run_paths):
         raise ValueError("duplicate run must not inflate n")
     model = json.loads((model_run / "with_user_id.json").read_text(encoding="utf-8"))
@@ -205,6 +207,14 @@ def build(model_run, run_paths):
     ax.set(xlabel="Independent process run", ylabel="Mean time per row (ms)", title="CKKS stages · serialization diagnostic excluded")
     ax.legend(fontsize=9); save(fig, "ckks-stages")
 
+    fig, axes = plt.subplots(1,2,figsize=(9,4))
+    x = np.arange(1,len(manifests)+1)
+    axes[0].bar(x,[m["resources"]["sampled_peak_rss_bytes"]/2**20 for m in manifests],color="#146b70")
+    axes[0].set(xlabel="Independent process run",ylabel="Observed peak RSS (MiB)",title="10ms sampled, whole-run memory")
+    axes[1].bar(x,[m["resources"]["process_cpu_percent_one_core_basis"] for m in manifests],color="#c25b27")
+    axes[1].set(xlabel="Independent process run",ylabel="Process CPU (% of one logical core)",title="Whole run incl. setup, diagnostics and IO")
+    fig.tight_layout();save(fig,"whole-run-resources")
+
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.4))
     a = [p["plaintext"]["score"] for p in canonical]; b = [p["ckks"]["score"] for p in canonical]
     axes[0].scatter(a,b,s=20,alpha=.75,color="#167c80"); axes[0].plot([min(a),max(a)],[min(a),max(a)],"k--",linewidth=.8)
@@ -261,8 +271,10 @@ def dashboard(s, analysis, figures, names):
 <div class="notice"><b>受控合成資料研究</b>：資料是應用層登入 session，不是真實封包或企業流量。此處結果不能證明真實部署的偵測能力。完整 CKKS 使用密文 cubic sigmoid；與明文 sigmoid 的分數差同時包含激活函數近似與 CKKS 數值誤差。</div>
 <div class="cards">{cards}</div><section id="results"><h2>獨立程序重複量測</h2><p>每 run {s['unique_paired_classification_n']} 個配對，兩組暖機另存。所有成功慢樣本保留；無實際網路傳輸。下表為穩態 E2E 中位數，記憶體為整個 run 的 10ms 抽樣峰值。</p><table><thead><tr><th>Run</th><th>明文 (ms)</th><th>CKKS (ms)</th><th>程序 RSS (MiB)</th></tr></thead><tbody>{rows}</tbody></table><p>穩態狀態：{esc(s['steady_status_counts'])}；fallback {s['fallback_count']}。CKKS − 明文 RMSE {c['rmse']:.6g}，最大 absolute error {c['absolute_error']['max']:.6g}。閾值附近 n={c['near_threshold']['n']}，分歧 {c['near_threshold']['disagreements']}。</p><p><a href="../results/processed/{analysis.name}/summary.json">完整統計 JSON</a> · <a href="../results/processed/{analysis.name}/analysis-manifest.json">來源與圖表雜湊</a> · <a href="../PROGRESS.md">研究進度</a></p></section>
 <section id="figures"><h2>由原始數據自動產生的圖表</h2><div class="gallery">{gallery}</div></section>
-<section id="method"><h2>方法、進度與已知限制</h2><p>A0/A1 已沿用；A2 工具、合成 pilot 與本機正式對照已建立。HTTP、可控制重播、擴展性及優化仍依 PROGRESS.md 的待辦接續，不以本頁代替整體研究驗收。</p><ul><li>595 個合成 test sessions／30 位未見使用者，scaler 僅 fit train。User ID ablation 共用切分。</li><li>CKKS 參數 degree16384、[60,40,40,40,40,60]、scale2^40，scalar packing、threads1；失敗不回退明文。</li><li>序列化是 E2E 外獨立診斷；context 與金鑰初始化不混入穩態。local context 由 client 持有，公開 context 的計算能力另由回歸測試驗證。</li><li>5 個短時段 process 無法涵蓋跨日／跨硬體變異；不把480次重複分數當480個獨立分類樣本。</li><li>既有資料來源／授權 UNKNOWN；舊 benchmark 不是 CKKS 證據。HTTP 全域 context 與傳輸保護仍待修正驗證。</li><li>官方本機自動化每五小時觸發，需電腦與 desktop app 執行；到期與錯過排程行為尚未實測。</li></ul><p><a href="../docs/research/experiment-protocol.md">方法版本</a> · <a href="../docs/research/research-limitations.md">完整限制</a> · <a href="../docs/research/system-workflow.md">系統工作流</a></p></section>
+<section id="method"><h2>方法、進度與已知限制</h2><p>A0/A1 已沿用；A2 工具、合成 pilot、本機正式對照、可控制重播與同條件初始化優化已建立。HTTP另有雙client的loopback正確性證據，完整進度與阻塞見PROGRESS.md。</p><ul><li>595 個合成 test sessions／30 位未見使用者，scaler 僅 fit train。User ID ablation 共用切分。</li><li>CKKS 參數 degree16384、[60,40,40,40,40,60]、scale2^40，scalar packing、threads1；失敗不回退明文。</li><li><b>{c['canonical_out_of_range']}/{s['unique_paired_classification_n']}個原始CKKS cubic分數超出[0,1]，不能當有效機率。</b>分類一致不代表分數一致或機率校準。相對同明文cubic的數值差另列完整JSON。</li><li>序列化是 E2E 外獨立診斷；context 與金鑰初始化不混入穩態。local context 由 client 持有，公開 context 的計算能力另由回歸測試驗證。</li><li>5 個短時段 process 無法涵蓋跨日／跨硬體變異；不把480次重複分數當480個獨立分類樣本。</li><li>既有資料來源／授權 UNKNOWN；舊 benchmark 不是 CKKS 證據。HTTP已修正公開context路由，仍缺TLS與身份認證，限本機研究。</li><li>官方本機自動化每五小時觸發，需電腦與 desktop app 執行；到期與錯過排程行為尚未實測。</li></ul><p><a href="../docs/research/experiment-protocol.md">方法版本</a> · <a href="../docs/research/research-limitations.md">完整限制</a> · <a href="../docs/research/system-workflow.md">系統工作流</a></p></section>
 <details><summary>Run IDs 與加密參數</summary><pre>{esc(json.dumps({'model_run':s['source_model_run'],'runs':s['source_runs'],'ckks':s['ckks_parameters']},ensure_ascii=False,indent=2))}</pre></details><footer class="muted">原團隊系統與後續改善分開歸屬。此頁可離線開啟，無外部腳本、分析追蹤或資料上傳。</footer></main></html>'''
+    body = body.replace("到期與錯過排程行為尚未實測", "已觀察首輪自動觸發因研究鎖跳過；關機／錯過排程策略未驗證")
+    body = body.replace("此處結果不能證明真實部署的偵測能力。", f"此處結果不能證明真實部署的偵測能力。<b>{c['canonical_out_of_range']}/{s['unique_paired_classification_n']} 個原始 cubic 分數超出 [0,1]，不能當作有效機率。</b>")
     (dashboard_dir / "index.html").write_text(body, encoding="utf-8")
 
 

@@ -60,10 +60,10 @@ sequenceDiagram
 |---|---|---|
 | 本機明文 | 舊 `LRModelServer.predict_proba_plain`；研究 `experiments.model.plain_score` | 研究使用同一 JSON 權重與 scaler，記憶體事件到分類；無網路。 |
 | 本機 CKKS | `LogisticRegressionCKKS.encrypt_input/encrypted_logit/evaluate_encrypted` | 嚴格研究入口無 fallback；舊 `predict_proba` 仍有解密 logit 的 fallback、裁切與四位 rounding，不能混為同一實驗。 |
-| HTTP | `RemoteLRModelServer → POST /context → /infer → ClientDecision` | Server 回 encrypted 線性 logit，client 算精確 sigmoid；與本機 encrypted cubic 語意不同。原 server 共用全域 context，無 context 綁定／TLS 強制證據。僅 loopback 驗證，不外部部署。 |
+| HTTP | `RemoteLRModelServer → POST /context → /infer → ClientDecision` | Server 回 encrypted 線性 logit，client 算精確 sigmoid；與本機 encrypted cubic 語意不同。新版每app有公開context registry及明確identifier路由；拒絕私鑰，已測兩client loopback。identifier不是身份認證，TLS仍未實作。見http-context-v2.md。 |
 | 自適應路由 | `AdaptiveRouter.process_event` + sensitivity / field policy / latency budget | 會依估計 RTT 選路；估計不當網路實測。敏感欄位不是 ground-truth anomaly。 |
 | 批次 | 舊 `pipeline.appad_pipeline` 逐列處理 | 不能把整批時間直接當單筆。新 benchmark 明確 batch_size1；規模／batch矩陣另立配置。 |
-| 模擬即時 | 新 `WorkloadConfig` 產生 arrival_ns | 目前先產生 deterministic 到達排程，非封包或已實測 replay；實際到達／queue 的驗證另行接續。 |
+| 模擬即時 | `WorkloadConfig`＋`experiments.traffic` | 已產生deterministic schedule並本機實際replay，記實際dispatch、lateness、service、response。單consumer、無封包、無queue物件或外部網路。 |
 
 ```mermaid
 flowchart TB

@@ -1,5 +1,7 @@
 # IDS_APPAD A0 研究方法稽核
 
+> 本文件為2026-11-28歷史稽核快照，不重新執行或覆寫其證據。當前狀態與自主授權以PROGRESS.md、experiment-protocol.md v2及autonomous-mandate.md為準；下方A1待核准描述只代表當時狀態。
+
 2026-11-28。P0，規劃投入 45%。基線為 `main` 的 `dc0d11b4f24981cf9f144b75f9cd9ac1afa59b90`。工作樹開工時只有使用者新建的 `IDS_APPAD_RESEARCH_PLAN.md` 未追蹤。A0 稽核交付為 **PASS**。A1 正式方法 **PENDING**，待使用者核准。正式量測並未開始。本文件區分文獻、既有團隊成果與本次個人稽核。
 
 ## 已核對的工作流與信任邊界

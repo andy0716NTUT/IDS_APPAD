@@ -18,7 +18,7 @@ python -u -m experiments.research_lock hold --owner scheduled-research
 
 - API 建立成功、view 成功，本機 automation.toml 讀回 interval、project、ACTIVE、模型設定一致。
 - 實測一個 hold 程序成功，第二個 probe 回 SKIPPED_ACTIVE_RESEARCH；鎖跨程序測試另存測試證據。
-- 尚未等候第一個五小時觸發，無法據此證明 scheduler 到期執行、休眠或錯過觸發行為；後續首次自動 run 應記錄實際時間。
+- 2026-12-01已觀察到首輪官方automation保存的memory（原檔最後寫入台北04:32:03）：它確實讀取進度、嘗試hold，收到SKIPPED_ACTIVE_RESEARCH，未改研究檔或重跑實驗。memory已複製至results/processed/schedule-verification-*，附SHA256及時間。這提供實際自動喚醒及重疊跳過的證據；04:32是memory寫入時間，不冒稱精確scheduler啟動時間。無研究鎖的完整自動研究run、休眠或關機missed-run策略仍非此次已觀察範圍。
 - [官方排程文件](https://learn.chatgpt.com/docs/automations?surface=app) 說明本機檔案任務需電腦開機且 desktop app 持續執行。這是本次選用官方本機排程的限制，不能聲稱 GUI 關閉也可運作。CLI 0.172.0 的本機 help 沒有 schedule 子命令。
 - 不修改 Defender、防火牆或 ExecutionPolicy；不建立 Bridge；不讀取或保存帳號 token。
 

@@ -14,6 +14,6 @@
 
 `tests/test_research_tools.py` 驗證四場景重現、精確事件／標籤／敏感數量、有效值、唯一 session、單調 arrival、hash 穩定，以及敏感旗標與場景改動不更動模型輸入。使用者切分與 duplicate guard 另驗證。
 
-目前 `experiments.model` 的 config CLI 是 dataset-generation + model 準備入口；manifest 含 generator name、配置、hash、角色與 split keys。benchmark 以同配置重建 dataset，使用固定 test member keys。效能場景應用預先生成的事件，不把生成器成本混入單次推論。arrival schedule 本身已可測；在尚未執行實時 replay 前，不聲稱實際到達率、queue length 或敏感比例對 throughput 的影響。
+`experiments.model` 的 config CLI 是 dataset-generation + model 準備入口；manifest 含 generator name、配置、hash、角色與 split keys。benchmark 以同配置重建 dataset，使用固定 test member keys。效能場景應用預先生成的事件，不把生成器成本混入單次推論。
 
-後續接續：獨立 workload CLI → 保存 traffic manifest / JSONL → loopback 或本機 monotonic replay → 記 actual dispatch / lateness / completion，測排程目標與實際速率差 → 敏感比例／rate／scenario 控制矩陣。批次不能等同 CKKS packing；現有主實驗為逐筆 scalar packing。
+`python -m experiments.run traffic --model ... --config ...` 已實作本機monotonic replay。raw JSONL記target、dispatch、lateness、service、completion、response、mode、status，manifest記finite scheduled rate與實際dispatch/completion rate，生成與前置暖機均在測試時間窗外。40event ×4scenarios×2rates共320次已實測成功，見traffic-20261130T154714Z-488846a8。另以matrix-v1固定同features／arrival比較0/50/100%敏感比例。同步raw writer位於sample service外，但可能延遲後續dispatch；這種影響不能隱藏成模型純service capacity。沒有實際queue物件，不虛構queue length。批次不能等同CKKS packing；現有主實驗為逐筆scalar packing。

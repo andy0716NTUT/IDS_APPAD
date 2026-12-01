@@ -1,0 +1,355 @@
+{
+  "traffic_source": "traffic-20261130T154714Z-488846a8",
+  "traffic_manifests": [
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "steady",
+        "rate": 5.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "fb75a605a4d560d17be7d15ce36ce7cd4c6d8e1ebd3d23ea8c2143f5ac801f3a",
+      "scheduled_span_seconds": 7.8,
+      "scheduled_rate_per_second": 5.0,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 5.128107957133838,
+        "dispatch_rate_per_second": 4.9999676925164485,
+        "mean_lateness_ms": 0.6113625,
+        "max_lateness_ms": 11.9649,
+        "observed_seconds": 7.8001478,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "steady",
+        "rate": 40.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "923c8c7bff9d2a8c617992645943e92294f0e30aebb49a2476724bc639dee9a0",
+      "scheduled_span_seconds": 0.975,
+      "scheduled_rate_per_second": 40.0,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 22.62690440755128,
+        "dispatch_rate_per_second": 22.062557192936723,
+        "mean_lateness_ms": 370.5470425,
+        "max_lateness_ms": 792.7071,
+        "observed_seconds": 1.767807,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "poisson",
+        "rate": 5.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "f46bf24f1821b762ca431e7ed29c1d3b9b80759011884731f13a8c36cbaf3da8",
+      "scheduled_span_seconds": 7.503415453,
+      "scheduled_rate_per_second": 5.197633030489749,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 5.282419403023747,
+        "dispatch_rate_per_second": 5.150410746577657,
+        "mean_lateness_ms": 18.354918975,
+        "max_lateness_ms": 148.034834,
+        "observed_seconds": 7.5722878,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "poisson",
+        "rate": 40.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "d43c0223e55fbdb0e764faf55548571070804be385e497ab3a00a2a893108917",
+      "scheduled_span_seconds": 0.937926932,
+      "scheduled_rate_per_second": 41.58106422729313,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 25.074348577826832,
+        "dispatch_rate_per_second": 24.44847990635856,
+        "mean_lateness_ms": 266.9313961,
+        "max_lateness_ms": 657.273868,
+        "observed_seconds": 1.5952558,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "burst",
+        "rate": 5.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "7246947e494838a8265e602f1225810b175fed4e3d43aaaee8a56378662db3d4",
+      "scheduled_span_seconds": 7.98,
+      "scheduled_rate_per_second": 4.887218045112782,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 5.01234515550074,
+        "dispatch_rate_per_second": 4.887100705702354,
+        "mean_lateness_ms": 137.6545475,
+        "max_lateness_ms": 402.1202,
+        "observed_seconds": 7.9802964,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "burst",
+        "rate": 40.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "397cffa243c8680c654469e1bdcd3839a2fe056ad6fda4f85cf26f745ff5bbde",
+      "scheduled_span_seconds": 0.9975,
+      "scheduled_rate_per_second": 39.097744360902254,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 25.38353570568704,
+        "dispatch_rate_per_second": 24.75010328408486,
+        "mean_lateness_ms": 442.2772575,
+        "max_lateness_ms": 890.9754,
+        "observed_seconds": 1.5758246,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "periodic",
+        "rate": 5.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "c73fec5577ad3c564b52432e3beb8005d6984771967bf9e7ed14ec2c54be3f53",
+      "scheduled_span_seconds": 8.635374182,
+      "scheduled_rate_per_second": 4.5163068997396225,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 4.620699806371885,
+        "dispatch_rate_per_second": 4.505228994031923,
+        "mean_lateness_ms": 2.290609275,
+        "max_lateness_ms": 38.178119,
+        "observed_seconds": 8.6566974,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    },
+    {
+      "generator": "appad-sessions-v1",
+      "semantic_unit": "synthetic_application_authentication_session",
+      "config": {
+        "count": 40,
+        "users": 200,
+        "seed": 47,
+        "anomaly_ratio": 0.2,
+        "sensitive_ratio": 0.5,
+        "scenario": "periodic",
+        "rate": 40.0
+      },
+      "count": 40,
+      "anomaly_count": 8,
+      "sensitive_count": 20,
+      "sha256": "af96e4cfece7ab93048522a32086b30fac6022983be2a17ad49f84b5978b8d69",
+      "scheduled_span_seconds": 1.079421773,
+      "scheduled_rate_per_second": 36.13045518954897,
+      "independently_shuffled_flags": true,
+      "real_traffic": false,
+      "rate_note": "arrival schedule only; realized replay rate is measured separately",
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 24.063204412710427,
+        "dispatch_rate_per_second": 23.462512109513863,
+        "mean_lateness_ms": 183.41289744999997,
+        "max_lateness_ms": 582.811927,
+        "observed_seconds": 1.662289,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      }
+    }
+  ],
+  "traffic_resources": {
+    "sampled_peak_rss_bytes": 627269632,
+    "rss_sampling_interval_seconds": 0.01,
+    "cpu_seconds": 13.84375,
+    "whole_run_wall_seconds": 39.9265309
+  },
+  "traffic_status_counts": {
+    "success": 320
+  },
+  "initialization": {
+    "before": {
+      "source_run": "init-before-20261130T154913Z-edbe4d39",
+      "server_source_sha256": "4645556429613a5f02224a9f02efd9cea226a10c3539788fb6e793f1d3c1ed96",
+      "constructor_ms": {
+        "n": 5,
+        "mean": 1105.586,
+        "median": 1098.1433,
+        "sample_sd": 30.659850808182377,
+        "iqr": 43.00739999999996,
+        "min": 1068.2962,
+        "max": 1142.4417
+      },
+      "constructor_to_first_plain_ms": {
+        "n": 5,
+        "mean": 1105.61434,
+        "median": 1098.1713,
+        "sample_sd": 30.659507082192288,
+        "iqr": 43.01139999999987,
+        "min": 1068.3234,
+        "max": 1142.4646
+      },
+      "mean_ci95_ms": [
+        1082.18382,
+        1131.3254
+      ],
+      "rss_delta_bytes": {
+        "n": 5,
+        "mean": 456336179.2,
+        "median": 456339456.0,
+        "sample_sd": 33452.05983493393,
+        "iqr": 4096.0,
+        "min": 456286208.0,
+        "max": 456380416.0
+      },
+      "all_ckks_constructed": true
+    },
+    "after": {
+      "source_run": "init-after-20261130T155003Z-bd25ea44",
+      "server_source_sha256": "9d62b427e4940694e9818b6555f11fbffcb4639cfcac5d2caca84e2e44afd451",
+      "constructor_ms": {
+        "n": 5,
+        "mean": 0.0061400000000000005,
+        "median": 0.0057,
+        "sample_sd": 0.0013464768843169943,
+        "iqr": 0.0004999999999999996,
+        "min": 0.0052,
+        "max": 0.0085
+      },
+      "constructor_to_first_plain_ms": {
+        "n": 5,
+        "mean": 0.01474,
+        "median": 0.013,
+        "sample_sd": 0.0037852344709410003,
+        "iqr": 0.00040000000000000105,
+        "min": 0.0128,
+        "max": 0.0215
+      },
+      "mean_ci95_ms": [
+        0.012920000000000001,
+        0.018179999999999995
+      ],
+      "rss_delta_bytes": {
+        "n": 5,
+        "mean": 0.0,
+        "median": 0.0,
+        "sample_sd": 0.0,
+        "iqr": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "all_ckks_constructed": false
+    },
+    "scores_identical": true
+  },
+  "source_manifest_sha256": {
+    "traffic-20261130T154714Z-488846a8": "f42800b515d577ed29e845c78dae72f0f7baeda82721166f267657d2ff5e52d5",
+    "init-before-20261130T154913Z-edbe4d39": "fbb2f9adb6e9431696c56c9e165c2035abeb632d55b42bf7999e93f69a454dec",
+    "init-after-20261130T155003Z-bd25ea44": "63be6438872f25f70d29b031f16459f50280834e2eb17bb41e8dea5ccb79b8d3"
+  },
+  "figures": [
+    "results/figures/supplement-20261130T155110Z-3754237b/traffic-rates-and-backlog.png",
+    "results/figures/supplement-20261130T155110Z-3754237b/traffic-response-ecdf.png",
+    "results/figures/supplement-20261130T155110Z-3754237b/plaintext-initialization-before-after.png"
+  ]
+}
