@@ -3,3 +3,9 @@ results/threshold-sweep/** -text whitespace=blank-at-eol,blank-at-eof,space-befo
 results/threshold-sweep-analysis/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 # Matplotlib SVG exports contain formatter whitespace; preserve them as artifacts.
 results/threshold-sweep/**/*.svg -diff
+# The older core study was measured with CRLF artifact bytes. Keep the bytes
+# recorded by its manifests on Linux as well as Windows; do not normalize them.
+results/processed/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+results/figures/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+results/figures/**/*.svg -diff
+*.sh text eol=lf

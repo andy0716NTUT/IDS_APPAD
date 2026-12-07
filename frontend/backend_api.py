@@ -32,7 +32,7 @@ INFERENCE_SERVER_URL: str | None = None
 
 def _safe_output_file(path_text: str) -> Path:
     candidate = (ROOT / path_text).resolve()
-    if not str(candidate).startswith(str(ROOT.resolve())):
+    if not candidate.is_relative_to(OUTPUT_DIR.resolve()):
         raise ValueError("Invalid path")
     if not candidate.exists() or not candidate.is_file():
         raise FileNotFoundError(str(candidate))
@@ -594,7 +594,7 @@ if __name__ == "__main__":
     _parser.add_argument(
         "--server-url",
         default=os.environ.get("INFERENCE_SERVER_URL"),
-        help="Remote inference server URL (e.g. http://lacedore.org:6789)",
+        help="Remote inference server URL (e.g. http://127.0.0.1:5001)",
     )
     _args = _parser.parse_args()
 

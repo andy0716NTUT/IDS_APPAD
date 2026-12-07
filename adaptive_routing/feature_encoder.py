@@ -6,13 +6,6 @@ import hashlib
 from typing import Any, Dict
 
 
-def _safe_int(x: Any, default: int = 0) -> int:
-    try:
-        return int(x)
-    except Exception:
-        return default
-
-
 def _safe_float(x: Any, default: float = 0.0) -> float:
     try:
         return float(x)
@@ -81,14 +74,14 @@ class SimpleRecordEncoder:
         for k, v in raw.items():
             if k in ("session_duration", "failed_attempts", "behavioral_score", "anomaly"):
                 # numeric features (keep them numeric)
-                out[k] = _safe_float(v) if k != "failed_attempts" else _safe_int(v)
+                out[k] = _safe_float(v)
                 continue
 
             if k == "user_id":
                 # keep as numeric if possible; otherwise hash
-                if isinstance(v, (int, float)) or (isinstance(v, str) and v.strip().isdigit()):
-                    out[k] = _safe_int(v)
-                else:
+                try:
+                    out[k] = float(v)
+                except (TypeError, ValueError):
                     out[k] = _stable_hash_to_int(v, self.hash_mod)
                 continue
 

@@ -1,0 +1,12 @@
+.git
+.tools
+.venv*
+.research-runtime
+**/__pycache__
+**/*.pyc
+frontend
+results
+dataset
+output_results
+logistic_regression_model/output_lr
+data_preprocessing/output

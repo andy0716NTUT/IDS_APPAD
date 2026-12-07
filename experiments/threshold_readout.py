@@ -39,7 +39,7 @@ def verify_decisions(path, expected):
     return count
 
 
-def build(run_path, junit_path):
+def build(run_path, junit_path, *, update_docs=True):
     run_path = Path(run_path).resolve()
     summary = json.loads((run_path / "summary.json").read_text(encoding="utf-8"))
     manifest = json.loads((run_path / "manifest.json").read_text(encoding="utf-8"))
@@ -151,7 +151,8 @@ def build(run_path, junit_path):
 資料為自有合成應用sessions，test也已用於前期報告，此為探索性再評估，不代表真實企業IDS精度。既有0.5研究報告與模型保留，未用門檻調整改寫過去結果。
 '''
     report_name = "threshold-sweep-full-results.md" if count == 99 else "threshold-sweep-results.md"
-    (ROOT / "docs/research" / report_name).write_text(text, encoding="utf-8")
+    if update_docs:
+        (ROOT / "docs/research" / report_name).write_text(text, encoding="utf-8")
     archive_text = text.replace("../../results/", "../../../results/").replace(f"({protocol_name})", f"(../../../{protocol_doc})")
     (output / "REPORT.md").write_text(archive_text, encoding="utf-8")
     write_json(output / "manifest.json", {"status": "complete", "source_manifest_sha256": info["source_manifest_sha256"],
@@ -163,5 +164,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run", required=True)
     p.add_argument("--junit", required=True)
+    p.add_argument("--no-update-docs", action="store_true", help="Verify/rebuild without changing the published documentation")
     a = p.parse_args()
-    print(build(a.run, a.junit))
+    print(build(a.run, a.junit, update_docs=not a.no_update_docs))

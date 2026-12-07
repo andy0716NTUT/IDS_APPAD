@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
 import shutil
 from pathlib import Path
-
-from pipeline.appad_pipeline import cli_main
-
 
 ROOT = Path(__file__).resolve().parent
 FRONTEND_DIR = ROOT / "frontend"
@@ -30,6 +28,8 @@ def _run_web_stack() -> int:
         return 1
 
     frontend_cmd = [npm_exec, "run", "web"]
+    if os.name == "nt":
+        frontend_cmd = ["cmd.exe", "/d", "/c", *frontend_cmd]
 
     backend_proc = subprocess.Popen(backend_cmd, cwd=str(FRONTEND_DIR))
     frontend_proc = None
@@ -37,7 +37,7 @@ def _run_web_stack() -> int:
     try:
         # Let backend bind port before opening web UI.
         time.sleep(1.0)
-        frontend_proc = subprocess.Popen(frontend_cmd, cwd=str(FRONTEND_DIR), shell=True)
+        frontend_proc = subprocess.Popen(frontend_cmd, cwd=str(FRONTEND_DIR))
 
         frontend_code = frontend_proc.wait()
         return int(frontend_code)
@@ -66,6 +66,8 @@ def _parse_args(argv: list[str] | None) -> tuple[argparse.Namespace, list[str]]:
 if __name__ == "__main__":
     args, remaining = _parse_args(sys.argv[1:])
     if args.pipeline:
+        from pipeline.appad_pipeline import cli_main
+
         cli_main(remaining)
     else:
         raise SystemExit(_run_web_stack())
