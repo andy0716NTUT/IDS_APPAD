@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "created_at": "2026-12-07T11:53:57.577409+08:00",
+  "source_run": "threshold-sweep-v1-20261207T034520Z-17eff5c0",
+  "source_manifest_sha256": "58d183a8d97374694dea4b7146d8486498177baaacbaa9255addd5cf394ad8d7",
+  "validation_selected_threshold": 0.32,
+  "validation_selected_test_metrics": {
+    "n": 595,
+    "confusion_matrix": [
+      [
+        437,
+        49
+      ],
+      [
+        37,
+        72
+      ]
+    ],
+    "accuracy": 0.8554621848739495,
+    "precision": 0.5950413223140496,
+    "recall": 0.6605504587155964,
+    "f1": 0.6260869565217392,
+    "false_positive_rate": 0.10082304526748971,
+    "false_negative_rate": 0.3394495412844037,
+    "roc_auc": 0.8977045342998452,
+    "pr_auc_average_precision": 0.7055583284497777,
+    "positive_label": 1,
+    "threshold": 0.32,
+    "out_of_range_count": 0
+  },
+  "posthoc_test_peak_threshold": 0.38,
+  "posthoc_test_peak_metrics": {
+    "n": 595,
+    "confusion_matrix": [
+      [
+        450,
+        36
+      ],
+      [
+        40,
+        69
+      ]
+    ],
+    "accuracy": 0.8722689075630252,
+    "precision": 0.6571428571428571,
+    "recall": 0.6330275229357798,
+    "f1": 0.6448598130841121,
+    "false_positive_rate": 0.07407407407407407,
+    "false_negative_rate": 0.3669724770642202,
+    "roc_auc": 0.8977045342998452,
+    "pr_auc_average_precision": 0.7055583284497777,
+    "positive_label": 1,
+    "threshold": 0.38,
+    "out_of_range_count": 0
+  },
+  "posthoc_scope": "descriptive best on previously observed test grid, not an unbiased threshold selection or deployment claim",
+  "baseline_test_metrics": {
+    "n": 595,
+    "confusion_matrix": [
+      [
+        465,
+        21
+      ],
+      [
+        54,
+        55
+      ]
+    ],
+    "accuracy": 0.8739495798319328,
+    "precision": 0.7236842105263158,
+    "recall": 0.5045871559633027,
+    "f1": 0.5945945945945946,
+    "false_positive_rate": 0.043209876543209874,
+    "false_negative_rate": 0.4954128440366973,
+    "roc_auc": 0.8977045342998452,
+    "pr_auc_average_precision": 0.7055583284497777,
+    "positive_label": 1,
+    "threshold": 0.5,
+    "out_of_range_count": 0
+  },
+  "verification": {
+    "sweep_files_hash_checked": 18,
+    "all_tables_rebuilt_from_published_score_exports": true,
+    "plaintext_decisions_checked": 22838,
+    "paired_decisions_checked": 18240,
+    "tests_passed": 93,
+    "junit_sha256": "a84571e36155b739471430ddae9ac70620b39e18cf1c21e499cef764441ffdf5"
+  },
+  "readout_source_sha256": "35769db9e30b9239ca630bd12bfdf11aa6f8d14905e6ed9f4115ea075df14c76"
+}

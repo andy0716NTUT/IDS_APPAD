@@ -83,3 +83,25 @@
 【下一步】完成最後離線連結／視覺及本機Git checkpoint，釋放研究鎖。之後MAINTENANCE，僅有新研究相關證據才恢復工作；不自動push、merge main、外部部署或重跑已完成實驗。
 
 最終驗收補記：Chrome讀取12/12圖像成功、document無水平overflow；最新verification PASS（86個hash checks、9710列JSONL、35個local links）。matrix pair-stream first-to-last E2E窗口不含最後一次diagnostic/write，補記於限制，沒有改動數字或原始資料。預覽server已停止；原始研究鎖將於本機checkpoint與證據包保存後正常釋放。
+
+## 2026-12-07（Asia/Taipei）｜閾值下降、Precision／Recall評估及GitHub保存
+
+【本次研究目標】依使用者要求從0.50降至0.32、找到較佳Precision／Recall平衡並完整保存、推送GitHub。以F1定義平衡，不假裝可同時最大化Precision及Recall。
+
+【實際完成工作】取得研究鎖，確認clean工作樹與origin研究分支均為4cafffb。保存v2方法快照，建立新study；固定原with_user_id模型與train-only scaler，原607validation／595test rows；19thresholds每0.01。驗證原artifact hashes、重建原workload hash、split成員與score，沒有重訓或修改標籤。另重評5個既有真CKKS run相同96rows。輸入、模型JSON、完整指標及每threshold每row decision、PNG／SVG、selection與source/config hashes均保存至可追蹤的新run。
+
+【技術決策及理由】量測前凍結validation max-F1，ties取Precision再higher threshold，selection先存才彙整test。原test先前已使用，清楚說明探索性再評估。完成後另標記test曲線事後最高值，沒有用它改寫validation selection；原模型／系統default0.5與既有結果均保留。使用者本次明確授權push，取代舊「未授權發布」對此批成果的限制。
+
+【實驗結果】驗證集F1最高0.32（Precision .641379、Recall .720930、F1 .678832）；test事後最高F1是0.38（Precision .657143、Recall .633028、F1 .644860），原0.5為.723684／.504587／.594595。0.38下FN54→40但FP21→36，準確率略降，不能只報好處。validation-selected0.32的test為.595041／.660550／.626087。0.32為搜尋邊界，只稱範圍內validation最佳。CKKS在0.38與0.32的第一96-row run各2筆分歧；全部19點／5run均保存，沒有480獨立rows宣稱。
+
+【測試及驗收證據】新單元測試9passed，完整套件93passed（36.18秒）。核對18個study artifact hashes，獨立從CSV重建22838個明文及18240個paired decisions，所有38組明文及190組paired metrics的CM相符。兩張曲線以實際數據生成並視覺檢查。最初衍生REPORT相對連結基準需三層而非兩層，保留原衍生run，另建corrected readout；分數與主run未修改。加入task-scoped .gitattributes保留研究證據精確bytes，防止跨OS換行破壞hash。
+
+【研究可信度改善】候選閾值、選擇集合／目標、test事後峰值、plain／CKKS score語意與原始超界分數全部區分；小型自有合成數據可公開重建全部表格，不依賴本機隱藏資料或不明模型。
+
+【已知問題及限制】合成事件不代表真實企業IDS；test重用與單split的不確定性保留。CKKS為cubic而非精確sigmoid，同threshold不保證同分類。本次無新HE或latency量測，候選未套用部署。舊未知來源CSV／模型外部效度仍BLOCKED。
+
+【修改檔案】experiments/model.py的metrics新增可選threshold（default仍0.5）、threshold_sweep／threshold_readout、固定config、tests、method snapshot／v2.1、完整新results、README／PROGRESS／research_state。
+
+【下一步】核對追蹤與發布內容，正常commit/push至origin/codex/research-2026-11-30並核對remote SHA；保存runtime checkpoint後釋放研究鎖、返回維護。不重跑舊實驗或修改main。
+
+發布前補記：最新readout另從即將公開的score exports重算全部19點／兩split／5paired runs，與summary完全相符；不依賴本機ignored raw即可核對。5份原CKKS manifest亦隨最新readout保存。早期兩份相同數值的衍生報告snapshot移至results/private/threshold-readouts保留，公開canonical readout為threshold-readout-20261207T035357Z-86195a80；原始study／歷史raw未移除。兩張數據曲線已檢視，完整93passed證據隨public readout保存。

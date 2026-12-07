@@ -39,11 +39,14 @@ def split_users(records, seed):
     return parts
 
 
-def metrics(labels, scores):
+def metrics(labels, scores, threshold=.5):
     y, s = np.asarray(labels, dtype=int), np.asarray(scores, dtype=float)
     if not len(y) or len(y) != len(s) or not np.isfinite(s).all():
         raise ValueError("nonempty finite paired labels/scores required")
-    p = s >= .5
+    threshold = float(threshold)
+    if not np.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise ValueError("threshold must be finite and in [0,1]")
+    p = s >= threshold
     tn, fp, fn, tp = [int(np.sum(mask)) for mask in [(y == 0) & ~p, (y == 0) & p, (y == 1) & ~p, (y == 1) & p]]
     ratio = lambda a, b: a / b if b else None
     two_classes = len(set(y)) == 2
@@ -52,7 +55,7 @@ def metrics(labels, scores):
             "false_positive_rate": ratio(fp, fp+tn), "false_negative_rate": ratio(fn, fn+tp),
             "roc_auc": float(roc_auc_score(y, s)) if two_classes else None,
             "pr_auc_average_precision": float(average_precision_score(y, s)) if two_classes else None,
-            "positive_label": 1, "threshold": .5, "out_of_range_count": int(np.sum((s < 0) | (s > 1)))}
+            "positive_label": 1, "threshold": threshold, "out_of_range_count": int(np.sum((s < 0) | (s > 1)))}
 
 
 def transform(record, model):

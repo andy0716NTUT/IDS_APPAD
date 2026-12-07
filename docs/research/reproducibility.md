@@ -47,3 +47,13 @@
 ## 保存與驗證
 
 `results/raw/`、`.tools/`、`.venv-research/`與研究鎖皆忽略Git；本機原始證據保留，不刪歷史。提交processed摘要與圖表，不提交keys/context/ciphertexts、實際個資或未確認授權資料集。失敗／中斷run不改寫成complete，修復新建Run ID。每次執行更新PROGRESS與RESEARCH_LOG，必要時用受控本機證據包保存可分享的合成raw及source；不自動推送遠端。
+
+## 2026-12-07 已授權發布的閾值研究
+
+本次使用者明確授權正常push研究分支。新`results/threshold-sweep/`只含自有合成資料與小型研究證據，沒有解除舊`results/raw/`的ignore。完整19點及source score exports均隨Git保存，不需舊隱藏raw資料夾就能重建指標及核對41078個decision：
+
+```powershell
+python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v1-20261207T034520Z-17eff5c0 --junit results/threshold-sweep-analysis/threshold-readout-20261207T035357Z-86195a80/test-results.xml
+```
+
+此命令驗證所有study artifact hashes，從公開score exports重算兩split的19點及5個paired runs，再核對逐列decision和全部混淆矩陣，另建新的衍生readout。test曲線事後最高0.38與validation-selected0.32分開保存，不改寫舊選擇。完整93passed XML是既有測試證據，這條重建命令不冒稱重新執行pytest。較早衍生報告的連結修正前snapshot留在本機`results/private/threshold-readouts/`，數值與原始study未刪改。

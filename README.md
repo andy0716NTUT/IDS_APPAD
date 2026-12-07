@@ -1,5 +1,11 @@
 # IDS_APPAD
 
+## 閾值研究更新（2026-12-07）
+
+已固定原模型，從0.50到0.32每0.01完整掃描19點並保存Precision／Recall／F1及所有逐列決策。[完整閾值結果](docs/research/threshold-sweep-results.md)包含全部CSV、輸入模型與分數、原始manifest、PNG／SVG及CKKS配對。
+
+在595筆**合成test sessions**上，事後最高F1的threshold是**0.38**（Precision65.71%、Recall63.30%、F1 .644860）；量測前的validation F1規則選出**0.32**，兩者明確分開，原0.5基線與部署default保留。測試套件93passed，41078筆decision已從raw score重建混淆矩陣核對。
+
 ## 可重現研究入口（2026-12-01）
 
 後續研究已接續至獨立本機分支，原Demo與歷史結果保留。研究工具請使用 `python -m experiments.run --help`；本機環境為 `.venv-research/Scripts/python.exe`。方法與命令見 [重現 SOP](docs/research/reproducibility.md)，目前狀態見 [PROGRESS](PROGRESS.md)，成果見 [離線 Research Dashboard](dashboard/index.html) 與 [研究所書審摘要](docs/research/admissions-summary.md)。

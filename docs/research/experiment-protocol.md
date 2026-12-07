@@ -1,4 +1,10 @@
-# IDS_APPAD A1 v2 實驗方法與驗收規格
+# IDS_APPAD A1 v2.1 實驗方法與驗收規格
+
+## 2026-12-07 v2.1：新增使用者授權的閾值研究
+
+原v2完整快照保存於`history/experiment-protocol-v2-pre-threshold-sweep.md`。使用者明確要求從0.50下降至0.32量測Precision／Recall、保存全部結果並推上GitHub，因此新增獨立`threshold-sweep-protocol.md` v1。原模型、split、scaler與0.5歷史正式實驗均不覆寫；下方固定0.5的規定仍描述原v2基線，不限制本次已授權的新study。
+
+新研究每0.01掃描19點，以validation F1預先選擇，test只評估；所有點與逐列decision保存。結果發現validation選0.32、test曲線事後最高F1為0.38，兩者分開標記，不事後改寫選擇規則。事後test最高值為探索性描述，另有衍生readout，不能稱全新無偏驗證。影響：同threshold下CKKS cubic與精確sigmoid可有不同分類，必須另列配對結果；無新加密或latency研究，舊0.5效能與原始研究仍有效於原條件。本次授權正常push研究分支，不包含force push、merge main或對外部署。
 
 ## 2026-11-30 v2 修訂（優先於下方保留的 v1 歷史內容）
 

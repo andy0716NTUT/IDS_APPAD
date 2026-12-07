@@ -2,7 +2,7 @@
 import runpy
 import sys
 
-COMMANDS={"model":"model","benchmark":"benchmark","traffic":"traffic","analyze":"analyze",
+COMMANDS={"threshold-readout":"threshold_readout","threshold-sweep":"threshold_sweep","model":"model","benchmark":"benchmark","traffic":"traffic","analyze":"analyze",
           "supplement":"supplement","matrix":"matrix","analyze-matrix":"analyze_matrix","http-smoke":"http_smoke","init-probe":"initialization_probe","report":"report","verify":"verify"}
 
 if __name__=="__main__":

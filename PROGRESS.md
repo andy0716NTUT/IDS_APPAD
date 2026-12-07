@@ -1,6 +1,16 @@
 # IDS_APPAD 研究進度
 
-最後更新：2026-12-01（Asia/Taipei）。目前分支 `codex/research-2026-11-30`，接手 SHA `5553048`，正式量測基線 `19ce64c`。**本機受控研究已完成，進入收尾／維護；外部效度與部署限制不冒稱完成。**
+最後更新：2026-12-07（Asia/Taipei）。目前分支 `codex/research-2026-11-30`，接手 SHA `5553048`，正式量測基線 `19ce64c`。**本機受控研究已完成；新增使用者授權的閾值掃描已完成；本批成果獲正常push研究分支授權，發布狀態以remote SHA核對。外部效度與部署限制不冒稱完成。**
+
+## 2026-12-07 閾值掃描
+
+- 原模型／scaler／split固定，0.50→0.32，每0.01共19點。以validation F1預先選0.32；595筆test的事後F1最高是0.38，明確標記探索性峰值，不改稱validation選出。
+- Test：0.50 Precision72.37%／Recall50.46%／F1 .594595；0.38為65.71%／63.30%／.644860；0.32為59.50%／66.06%／.626087。降低閾值有較多誤報，不稱所有指標改善。
+- 96筆同樣本CKKS配對在0.38及0.32各有2筆分類分歧，5個既有run的完整19點保存，不重做加密或膨脹分類n。
+- Canonical run：`results/threshold-sweep/threshold-sweep-v1-20261207T034520Z-17eff5c0/`；完整輸入、模型、score、CSV、41078筆逐點decision、圖、selection、hash均以可Git追蹤的小型自有合成研究證據保存，不解除舊raw ignore。
+- 最新衍生readout：`results/threshold-sweep-analysis/threshold-readout-20261207T035357Z-86195a80/`。來源18個artifact hashes通過，22838筆明文與18240筆paired decisions重建CM相符，完整pytest93passed。最初衍生REPORT的相對連結基準錯誤，另建本readout修正，先前run不覆寫，數值未變。
+- 方法v2已保存快照，新增v2.1授權與影響。只產出標明用途的候選設定，未將test事後峰值直接套到部署或覆寫原0.5模型。
+- 本次使用者已明確授權GitHub push，目標現有研究分支；不force push、不merge main、不提交key/context/ciphertext或未知授權CSV。發布完成狀態以Git remote SHA及本機runtime checkpoint核對。
 
 - A0/A1：沿用已完成文件，不重新執行。原版已保留在 `docs/research/history/`。
 - 本次授權：`docs/research/autonomous-mandate.md`，取代舊版逐階段核准要求；資料授權未知仍如實標記。
