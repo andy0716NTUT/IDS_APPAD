@@ -108,5 +108,13 @@
       "constraints": "normal push only; no force push or main merge; no key/context/ciphertext or historical unknown-license dataset",
       "verification": "Compare git rev-parse HEAD to git ls-remote origin refs/heads/codex/research-2026-11-30; local runtime receipt records actual published SHA"
     }
+  },
+  "release_integration": {
+    "branch": "release/appad-main-cleanup",
+    "base": "main",
+    "source_research_commit": "8013ae61085293b0a04b90a3af8f694140846de2",
+    "scope": "Formal release cleanup and documentation; no new research or threshold deployment",
+    "validation_tests": 103,
+    "notes": "Preserve all frozen evidence. Subsequent research requires a concrete task; do not modify the release for speculative improvements."
   }
 }

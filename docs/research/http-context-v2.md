@@ -13,4 +13,4 @@
 
 ## 仍未解決的部署問題
 
-context ID是路由識別碼，不是使用者認證、授權或密文持有金鑰的密碼學證明。相同CKKS參數的其他key ciphertext未必能被server可靠識別；caller仍須帶正確identifier。未加入TLS、外部身份服務、跨process registry、expiry或企業部署。僅loopback授權；不對外部署或宣稱完整系統安全。`deploy_server/`仍是歷史打包副本，沒有偷偷替換成新server，日後部署必須另行驗證映像版本。原始Galois/relin公開context約179MB，HTTP線性路徑無需其中全部key；這是已知後續優化方向，未將未測的改善當結果。
+context ID是路由識別碼，不是使用者認證、授權或密文持有金鑰的密碼學證明。相同CKKS參數的其他key ciphertext未必能被server可靠識別；caller仍須帶正確identifier。未加入TLS、外部身份服務、跨process registry、expiry或企業部署。僅loopback授權；不對外部署或宣稱完整系統安全。正式版本已移除 `deploy_server/` 歷史副本，改由 `deployment/Dockerfile` 從正式模組建置；本段的原始 HTTP 量測仍指當時版本，容器驗證另列於 release validation。原始Galois/relin公開context約179MB，HTTP線性路徑無需其中全部key；這是已知後續優化方向，未將未測的改善當結果。

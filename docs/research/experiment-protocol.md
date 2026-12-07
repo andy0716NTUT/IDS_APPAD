@@ -14,7 +14,7 @@
 
 ## 2026-11-30 v2 修訂（優先於下方保留的 v1 歷史內容）
 
-原 v1 完整備份：`history/experiment-protocol-v1.md`。本次使用者 `autonomous-mandate.md` 已授權自主方法判斷、程式修改、pilot 與正式本機實驗，取代下文所有逐階段核准點；沒有遠端發布授權。A0/A1 不重做。
+原 v1 完整備份：`history/experiment-protocol-v1.md`。原始研究授權取代下文逐階段核准點；目前發布與整合範圍依使用者的新任務執行。原始授權長文保留於 Git 歷史，不屬於正式研究協議。A0/A1 不重做。
 
 ### 變更、原因與影響
 
@@ -43,7 +43,7 @@
 
 | A0 已確認事項 | 相對路徑證據 |
 |---|---|
-| 舊 benchmark 的兩組皆呼叫明文 `predict_probabilities`。保護組另外執行 `protect_record`，但未注入實際 encryptor。舊數字缺少逐次原始紀錄與可配對的版本、環境和計時邊界，無法重建或作為 CKKS 效能對照。 | [舊 benchmark](../../traffic_generation/core/traffic_benchmark.py)、[A0 稽核](methodology-audit.md) |
+| 舊 benchmark 的兩組皆呼叫明文 `predict_probabilities`。保護組另外執行 `protect_record`，但未注入實際 encryptor。舊數字缺少逐次原始紀錄與可配對的版本、環境和計時邊界，無法重建或作為 CKKS 效能對照。 | [舊 benchmark](https://github.com/andy0716NTUT/IDS_APPAD/blob/5553048/traffic_generation/core/traffic_benchmark.py)、[A0 稽核](methodology-audit.md) |
 | A0 清冊所列兩個 CSV 各有 10,000 列，標籤 0 有 8,185 列、標籤 1 有 1,815 列。加敏感旗標檔是原資料衍生副本。舊版按列隨機切分，尚未證明使用者或近重複事件未跨集合。資料授權、生成版本、切分列清單和部署模型訓練 manifest 仍待確認。 | [A0 資料清冊](methodology-audit.md)、[前處理](../../data_preprocessing/scripts/scale_dataset.py)、[旗標生成](../../classifier/scripts/generate_dataset_with_sensitive_flag.py)、[模型訓練](../../logistic_regression_model/training/train_logistic_regression.py) |
 | 本機明文與 CKKS 可共用 LR 權重。本機 CKKS 現行管線要求加密記錄中除標籤以外的欄位，LR 實際消耗四項特徵。CKKS 先嘗試在密文域計算多項式 sigmoid，失敗時可能解密後改算明文 sigmoid。 | [本機管線](../../pipeline/appad_pipeline.py)、[CKKS 推論](../../logistic_regression_model/inference/logistic_regression_ckks.py)、[CKKS 封裝](../../ckks_homomorphic_encryption/he_encryptor.py) |
 | Web Demo、批次管線、HTTP 和自適應路由的起訖或工作負載各異。歷史 Demo 另有 Paillier 與現行 CKKS 的版本差異。A0 將文獻數字列為文獻證據，將現有 Demo 效能列為待驗證。 | [A0 歷史數據稽核](methodology-audit.md)、[README](../../README.md)、[整合入口](../../main.py) |

@@ -1,3 +1,5 @@
+> Archived protocol. Release maintenance corrected navigation links only; historical methods and results are unchanged.
+
 # IDS_APPAD A1 v1 實驗方法與驗收規格
 
 **交付路徑** `docs/research/experiment-protocol.md`
@@ -5,14 +7,14 @@
 
 ## 基線與 A0 證據
 
-研究基線為 `main` 的 `dc0d11b4f24981cf9f144b75f9cd9ac1afa59b90`，依據 [A0 方法稽核與可追溯資料清冊](methodology-audit.md) 及 [研究計畫](../../IDS_APPAD_RESEARCH_PLAN.md) 制定。
+研究基線為 `main` 的 `dc0d11b4f24981cf9f144b75f9cd9ac1afa59b90`，依據 [A0 方法稽核與可追溯資料清冊](../methodology-audit.md) 及 [研究計畫](../../../IDS_APPAD_RESEARCH_PLAN.md) 制定。
 
 | A0 已確認事項 | 相對路徑證據 |
 |---|---|
-| 舊 benchmark 的兩組皆呼叫明文 `predict_probabilities`。保護組另外執行 `protect_record`，但未注入實際 encryptor。舊數字缺少逐次原始紀錄與可配對的版本、環境和計時邊界，無法重建或作為 CKKS 效能對照。 | [舊 benchmark](../../traffic_generation/core/traffic_benchmark.py)、[A0 稽核](methodology-audit.md) |
-| A0 清冊所列兩個 CSV 各有 10,000 列，標籤 0 有 8,185 列、標籤 1 有 1,815 列。加敏感旗標檔是原資料衍生副本。舊版按列隨機切分，尚未證明使用者或近重複事件未跨集合。資料授權、生成版本、切分列清單和部署模型訓練 manifest 仍待確認。 | [A0 資料清冊](methodology-audit.md)、[前處理](../../data_preprocessing/scripts/scale_dataset.py)、[旗標生成](../../classifier/scripts/generate_dataset_with_sensitive_flag.py)、[模型訓練](../../logistic_regression_model/training/train_logistic_regression.py) |
-| 本機明文與 CKKS 可共用 LR 權重。本機 CKKS 現行管線要求加密記錄中除標籤以外的欄位，LR 實際消耗四項特徵。CKKS 先嘗試在密文域計算多項式 sigmoid，失敗時可能解密後改算明文 sigmoid。 | [本機管線](../../pipeline/appad_pipeline.py)、[CKKS 推論](../../logistic_regression_model/inference/logistic_regression_ckks.py)、[CKKS 封裝](../../ckks_homomorphic_encryption/he_encryptor.py) |
-| Web Demo、批次管線、HTTP 和自適應路由的起訖或工作負載各異。歷史 Demo 另有 Paillier 與現行 CKKS 的版本差異。A0 將文獻數字列為文獻證據，將現有 Demo 效能列為待驗證。 | [A0 歷史數據稽核](methodology-audit.md)、[README](../../README.md)、[整合入口](../../main.py) |
+| 舊 benchmark 的兩組皆呼叫明文 `predict_probabilities`。保護組另外執行 `protect_record`，但未注入實際 encryptor。舊數字缺少逐次原始紀錄與可配對的版本、環境和計時邊界，無法重建或作為 CKKS 效能對照。 | [舊 benchmark](https://github.com/andy0716NTUT/IDS_APPAD/blob/5553048/traffic_generation/core/traffic_benchmark.py)、[A0 稽核](../methodology-audit.md) |
+| A0 清冊所列兩個 CSV 各有 10,000 列，標籤 0 有 8,185 列、標籤 1 有 1,815 列。加敏感旗標檔是原資料衍生副本。舊版按列隨機切分，尚未證明使用者或近重複事件未跨集合。資料授權、生成版本、切分列清單和部署模型訓練 manifest 仍待確認。 | [A0 資料清冊](../methodology-audit.md)、[前處理](../../../data_preprocessing/scripts/scale_dataset.py)、[旗標生成](../../../classifier/scripts/generate_dataset_with_sensitive_flag.py)、[模型訓練](../../../logistic_regression_model/training/train_logistic_regression.py) |
+| 本機明文與 CKKS 可共用 LR 權重。本機 CKKS 現行管線要求加密記錄中除標籤以外的欄位，LR 實際消耗四項特徵。CKKS 先嘗試在密文域計算多項式 sigmoid，失敗時可能解密後改算明文 sigmoid。 | [本機管線](../../../pipeline/appad_pipeline.py)、[CKKS 推論](../../../logistic_regression_model/inference/logistic_regression_ckks.py)、[CKKS 封裝](../../../ckks_homomorphic_encryption/he_encryptor.py) |
+| Web Demo、批次管線、HTTP 和自適應路由的起訖或工作負載各異。歷史 Demo 另有 Paillier 與現行 CKKS 的版本差異。A0 將文獻數字列為文獻證據，將現有 Demo 效能列為待驗證。 | [A0 歷史數據稽核](../methodology-audit.md)、[README](../../../README.md)、[整合入口](../../../main.py) |
 
 ## 研究目標與配對契約
 
@@ -50,7 +52,7 @@
 
 HTTP 另建情境、manifest 和結果表。現行 client 依 `sensitive_fields` 保護欄位，送出公開 context、明文欄位和序列化密文。Server 可見明文欄位、欄位名稱與請求中繼資料，回傳線性 logit，client 再解密、計算 sigmoid 並判類。記錄實際欄位覆蓋、context 是否已註冊、請求與回應的實際位元組數、序列化及反序列化成本、server 計算及 client 解密與決策。HTTP 端到端從 client 的記憶體內事件進入前處理，到 client 決策完成。client 發出請求至完整收到回應的 monotonic 差值另報為請求往返時間，含 server 處理。只有能獨立觀測傳輸時才另報該段，估計 RTT 依其來源標記。各程序的分段各用自己的時鐘。
 
-現行 HTTP 程序共用單一全域 context，應用層的請求身分、context 綁定及 TLS 強制尚未確認，外層部署保護亦待確認。A2 須在隔離環境查核 context 隔離、身分與通訊保護、欄位暴露及留存，經人工核准才可進入 HTTP 正式量測。HTTP 線性 logit 路徑及欄位覆蓋與本機密文 sigmoid 不同，結果各自解讀。證據見 [HTTP client](../../server_module/remote_server.py)、[HTTP server](../../server_module/server_app.py)、[client 決策](../../decision_module/client_decision.py)、[自適應路由](../../adaptive_routing/adaptive_router.py)。
+現行 HTTP 程序共用單一全域 context，應用層的請求身分、context 綁定及 TLS 強制尚未確認，外層部署保護亦待確認。A2 須在隔離環境查核 context 隔離、身分與通訊保護、欄位暴露及留存，經人工核准才可進入 HTTP 正式量測。HTTP 線性 logit 路徑及欄位覆蓋與本機密文 sigmoid 不同，結果各自解讀。證據見 [HTTP client](../../../server_module/remote_server.py)、[HTTP server](../../../server_module/server_app.py)、[client 決策](../../../decision_module/client_decision.py)、[自適應路由](../../../adaptive_routing/adaptive_router.py)。
 
 ## Fallback、失敗與統計
 

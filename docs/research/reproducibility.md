@@ -1,69 +1,135 @@
-# 本機可重現 SOP
+# Reproducing APPAD research
 
-唯一排程與互斥先讀 `scheduling.md`。既有A0/A1與完整自主授權已存檔，不重新執行稽核或要求普通開發核准。
-
-## 環境與入口
-
-測量環境：Windows x86_64，專案私有CPython3.12.16／TenSEAL0.3.18，確切套件在 `experiments/requirements-research.lock.txt`。目前`.venv-research/Scripts/python.exe`可執行。Python3.14沒有TenSEAL，不能用未加密替代。安裝不修改全域Python、PATH、registry、防火牆或ExecutionPolicy。
-
-若需重建，可用既有uv建立專案venv，再依鎖檔安裝；不要依賴`.tools`隨Git分發。工具下載來源為PyPI uv與uv managed CPython，版本在run manifest；套件含native wheels，需x86_64與相容CPython。權限或網路不足時如實標BLOCKED，勿改成模擬HE。
+Use 64-bit CPython 3.12. The original measured environment is frozen in
+`experiments/requirements-research.lock.txt`; it is preserved rather than rewritten
+to disguise later package changes. Install it in a virtual environment:
 
 ```powershell
-.\.tools\uv\bin\uv.exe venv .venv-research --python .tools/python/cpython-3.12.16-windows-x86_64-none/python.exe --cache-dir .tools/uv-cache
-.\.tools\uv\bin\uv.exe pip install --python .venv-research/Scripts/python.exe -r experiments/requirements-research.lock.txt --cache-dir .tools/uv-cache
-.\.venv-research\Scripts\python.exe -m pytest tests -q
-.\.venv-research\Scripts\python.exe -m experiments.run --help
+python -m pip install -r experiments/requirements-research.lock.txt
+python -m pytest tests -q
+python -m experiments.run --help
 ```
 
-重建研究時使用下列入口；命令中的新Run ID由程式輸出，每次另存、不覆蓋。若目的只是檢視已有證據，不重新量測。
+## Restore evidence and rebuild existing results
 
 ```powershell
-.\.venv-research\Scripts\python.exe -m experiments.run model --config experiments/configs/synthetic-model-v1.json
-.\.venv-research\Scripts\python.exe -m experiments.run benchmark --model results/raw/<model-run>/with_user_id.json --config experiments/configs/pilot-v1.json
-.\.venv-research\Scripts\python.exe -m experiments.run benchmark --model results/raw/<model-run>/with_user_id.json --config experiments/configs/formal-local-v1.json
-.\.venv-research\Scripts\python.exe -m experiments.run traffic --model results/raw/<model-run>/with_user_id.json --config experiments/configs/traffic-v1.json
-.\.venv-research\Scripts\python.exe -m experiments.run matrix --model results/raw/<model-run>/with_user_id.json
+python -m scripts.unpack_evidence
+python -m experiments.run verify --index results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json
+python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b --junit results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3/test-results.xml --no-update-docs
+python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v1-20261207T034520Z-17eff5c0 --junit results/threshold-sweep-analysis/threshold-readout-20261207T035357Z-86195a80/test-results.xml --no-update-docs
 ```
 
-正式local config須以5個獨立循序CLI processes執行，不可把repeats=5假裝5個獨立process。benchmark會重建4000個合成sessions，依模型保存的test keys與seed43選樣；warmup與steady不同列。模型準備保存train／validation／test的固定成員、分組數與分布，模型scaler／weights為JSON、不載入來源不明joblib。
+The archive contains original synthetic raw runs, including a startup failure and
+pilot, without keys, contexts or ciphertext bodies. Restore validates its SHA256,
+checks every destination path and refuses to overwrite different local evidence.
+See [archive contents](../../results/evidence/README.md). Raw paths are ignored to
+keep new local runs out of Git; the compact frozen archive is tracked.
 
-## 只從既有raw重建分析
+The verifier checks the 20 indexed source manifests, artifact hashes, timer
+boundaries and 9,710 JSONL rows, plus analysis figures and dashboard file links.
+Readout independently rebuilds the published threshold metrics and decisions from
+public score exports. It does not retrain or rerun HE. Historical JUnit XML is
+saved test evidence; execute pytest separately for current validation.
+`--no-update-docs` preserves the published research pages; each readout still
+creates a new analysis directory.
 
-`experiments.analyze`只接受complete且相同config、model與固定sample keys的正式runs；驗證artifact SHA256與attempt唯一性。給5個primary run路徑，第一個是唯一分類主run。pilot、partial encryption、traffic與HTTP不混入。
+## Generate data and train a new model
 
 ```powershell
-.\.venv-research\Scripts\python.exe -m experiments.run analyze --model-run results/raw/<model-run> --runs results/raw/<formal-run-1> results/raw/<formal-run-2> results/raw/<formal-run-3> results/raw/<formal-run-4> results/raw/<formal-run-5>
-.\.venv-research\Scripts\python.exe -m experiments.run supplement --traffic results/raw/<traffic-run> --before results/raw/<init-before-run> --after results/raw/<init-after-run>
+python -m experiments.run model --config experiments/configs/synthetic-model-v1.json
 ```
 
-每次analysis建立新的processed／figures ID，summary／analysis-manifest可追到raw manifest與圖表hash。Dashboard指向最近一次重建，既有分析與圖表保留。PNG220dpi與SVG可直接用於報告。`dashboard/index.html`可離線開啟，圖與連結都相對於repo；如以HTTP預覽，僅127.0.0.1，結束關閉自有server。
+The command prints a new `results/raw/model-<timestamp>-<id>` path. It generates
+4,000 synthetic authentication sessions from named deterministic RNG streams:
+200 users, seed 20261130, 20% anomaly labels and independently shuffled 50%
+sensitivity flags. No enterprise packets or user records are used. Users are
+split with seed 42 into train/validation/test groups (140/30/30 users;
+2,798/607/595 sessions). MinMaxScaler fits train only; labels and sensitivity flags
+are excluded from features. Logistic regression uses lbfgs, max_iter 1000 and no
+class weighting. Both with-ID and without-ID models are saved as JSON along with
+split membership, warnings, metrics and original scores. This is distinct from
+the older row-split 10,000-row demonstration CSV workflow.
 
-發布清冊與完整性驗證另使用 `report`／`verify`；精確輸入路徑見research_state.json及各命令`--help`。`report`需要primary、supplement、matrix、http、schedule五個已保存來源；`verify --index .../evidence-index.json`驗證原始manifest、artifact hashes、逐列有限分數／timer boundaries、分析與圖表，以及Dashboard本機連結。它不重新執行量測，也不取代瀏覽器版面驗收。
-
-## 其他驗證
-
-`http-smoke`只用loopback和新JSON模型，兩client、8rows、公開context路由，結束自動關閉WSGI socket；需scope-specific本機socket權限，不執行對外測試。初始化before/after比較須使用不同server實作版本，先保存before，再修改與保存after；不能在新版本重跑before卻宣稱舊實作。具體版本、raw ID與source SHA見結果清冊。
-
-## 保存與驗證
-
-`results/raw/`、`.tools/`、`.venv-research/`與研究鎖皆忽略Git；本機原始證據保留，不刪歷史。提交processed摘要與圖表，不提交keys/context/ciphertexts、實際個資或未確認授權資料集。失敗／中斷run不改寫成complete，修復新建Run ID。每次執行更新PROGRESS與RESEARCH_LOG，必要時用受控本機證據包保存可分享的合成raw及source；不自動推送遠端。
-
-## 2026-12-07 已授權發布的閾值研究
-
-本次使用者明確授權正常push研究分支。新`results/threshold-sweep/`只含自有合成資料與小型研究證據，沒有解除舊`results/raw/`的ignore。完整19點及source score exports均隨Git保存，不需舊隱藏raw資料夾就能重建指標及核對41078個decision：
+Set `$model` to the printed path plus `/with_user_id.json`; do not substitute a
+model merely because its results look better.
 
 ```powershell
-python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v1-20261207T034520Z-17eff5c0 --junit results/threshold-sweep-analysis/threshold-readout-20261207T035357Z-86195a80/test-results.xml
+$model = "results/raw/<new-model-run>/with_user_id.json"
+python -m experiments.run benchmark --model $model --config experiments/configs/pilot-v1.json
+python -m experiments.run benchmark --model $model --config experiments/configs/formal-local-v1.json
+python -m experiments.run traffic --model $model --config experiments/configs/traffic-v1.json
+python -m experiments.run matrix --model $model
+python -m experiments.run http-smoke --model $model
 ```
 
-此命令驗證所有study artifact hashes，從公開score exports重算兩split的19點及5個paired runs，再核對逐列decision和全部混淆矩陣，另建新的衍生readout。test曲線事後最高0.38與validation-selected0.32分開保存，不改寫舊選擇。完整93passed XML是既有測試證據，這條重建命令不冒稱重新執行pytest。較早衍生報告的連結修正前snapshot留在本機`results/private/threshold-readouts/`，數值與原始study未刪改。
+Each formal command is one independent process. The original study ran it five
+times sequentially on identical 96 test keys plus two warmup pairs per process;
+repeats do not create additional independent classification samples. Strict CKKS
+never replaces a failed encrypted operation with a plaintext success. Failures
+remain recorded. The HTTP check starts and closes its own loopback WSGI server;
+it is a correctness test rather than a latency benchmark.
 
-### 99點擴展
+## Statistical analysis and figures
 
-使用`--config experiments/configs/threshold-sweep-full-v2.json`啟動完整99點sweep。對GitHub已保存證據可直接重建，不需本機ignored原raw：
+To verify all three core analyses without altering the published dashboard:
 
 ```powershell
-python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b --junit results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3/test-results.xml
+python -m scripts.reconstruct_results
 ```
 
-此輪為95passed的測試證據，214038個decision，完整99點及NA precision皆保留。重建命令不重跑HE、訓練或pytest，也不覆寫19點歷史run。
+This restores evidence to a temporary directory, regenerates 12 PNG and 12 SVG
+figures, compares every numeric summary value, then removes only its temporary
+reconstruction tree.
+
+After restoration, the published core statistics/figures can be regenerated from
+the five recorded formal runs. Substitute the five exact run paths listed in the
+[evidence index](../../results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json):
+
+```powershell
+python -m experiments.run analyze --model-run results/raw/model-20261130T153726Z-2aa2977d --runs results/raw/formal-local-v1-20261130T154532Z-ecedd582 results/raw/formal-local-v1-20261130T154548Z-7ed6da3a results/raw/formal-local-v1-20261130T154604Z-3836833c results/raw/formal-local-v1-20261130T154621Z-5597bde9 results/raw/formal-local-v1-20261130T154637Z-9c374969
+python -m experiments.run supplement --traffic results/raw/traffic-20261130T154714Z-488846a8 --before results/raw/init-before-20261130T154913Z-edbe4d39 --after results/raw/init-after-20261130T155003Z-bd25ea44
+python -m experiments.run analyze-matrix --matrix results/raw/matrix-v1-20261130T160058Z-f130ee93
+```
+
+Analysis creates new
+`results/processed/` and `results/figures/` directories. PNG/SVG figures are derived
+from actual scores/timings. The three analysis commands also refresh
+`dashboard/index.html`; use a disposable checkout or preserve the current page
+if you only need to verify reconstruction. Existing studies and figures remain
+frozen. Resource estimates are whole-run samples, and count/field matrix rows
+are descriptive ablations with unequal privacy coverage.
+
+## Rebuild the full threshold sweep
+
+After restoring the exact original model and five CKKS runs:
+
+```powershell
+python -m experiments.run threshold-sweep --config experiments/configs/threshold-sweep-full-v2.json
+```
+
+The frozen config specifies ascending 0.01–0.99, step 0.01. The original v1 config
+retains its descending 0.50–0.32 grid. The full sweep first selects 0.28 on
+validation F1, then reports test results; 0.38 is the post-hoc test F1 peak.
+No retraining, clipping or deployment threshold change occurs. Null precision at
+empty predicted-positive denominators is retained, with gaps in figures.
+
+Fresh timing measurements will vary. Rebuilding statistics from the same raw
+scores should reproduce numerical results. The initialization before/after
+comparison must retain its original implementation versions and inputs; running
+the new server twice cannot recreate the old eager-context baseline.
+Measured-source snapshots and Git history preserve the old arithmetic and
+benchmark sources needed for provenance.
+
+## Local maintenance and limitations
+
+The local research lock prevents overlap with the previously authorized scheduled
+maintenance. Acquire it with `python -m experiments.research_lock hold --owner
+<task>` when running research in the shared checkout; release by ending that
+process. [Scheduling contract](scheduling.md). Source snapshots and historical
+manifests may contain recorded local paths; those are metadata, not launch
+instructions. The release does not alter measured values or pretend that a file
+scan certifies all Git history free of unknown secrets.
+
+No licensed enterprise traffic dataset, private keys or secret contexts are
+published. Licensing of the overall project and formal academic attribution
+remain owner decisions. [Research limitations](research-limitations.md).

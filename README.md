@@ -1,191 +1,158 @@
-# IDS_APPAD
+# APPAD
 
-## 全範圍閾值更新（2026-12-07）
+**Adaptive Privacy-Preserving Anomaly Detection**  
+自適應隱私保護異常偵測系統
 
-已完成**0.01–0.99、每0.01共99點**。[完整99點結果](docs/research/threshold-sweep-full-results.md)保存Precision／Recall／F1、CSV、逐列決策與圖表。595筆合成test sessions的最高F1仍在**0.38**（65.71%／63.30%／.644860）；validation選出的值為**0.28**，其test表現為56.93%／71.56%／.634146。兩種「最佳」分開標示，未覆寫原0.5模型。95tests通過、214038筆逐閾值decision重建核對，所有19點重疊結果保持相同；零預測陽性的Precision以NA保留。
+APPAD studies the trade-offs between privacy, detection quality and computational cost for authentication sessions. A client classifies sensitivity, encodes features and selects plaintext or mixed homomorphic protection. A server evaluates logistic regression; the client retains the private key and makes the final decision.
 
-## 閾值研究更新（2026-12-07）
+This repository contains the working Client–Server demonstration and a reproducible study of **4,000 synthetic sessions**. Results describe a controlled workload; real enterprise intrusion detection has not been validated.
 
-已固定原模型，從0.50到0.32每0.01完整掃描19點並保存Precision／Recall／F1及所有逐列決策。[完整閾值結果](docs/research/threshold-sweep-results.md)包含全部CSV、輸入模型與分數、原始manifest、PNG／SVG及CKKS配對。
+## Key features
 
-在595筆**合成test sessions**上，事後最高F1的threshold是**0.38**（Precision65.71%、Recall63.30%、F1 .644860）；量測前的validation F1規則選出**0.32**，兩者明確分開，原0.5基線與部署default保留。測試套件93passed，41078筆decision已從raw score重建混淆矩陣核對。
+- Record and field sensitivity rules, adaptive routing and mixed plaintext/CKKS payloads.
+- Real TenSEAL CKKS encryption, encrypted linear evaluation and client decryption. The strict local benchmark also evaluates a cubic sigmoid approximation in ciphertext.
+- HTTP inference with bounded, application-local public-context registries and a React Web Demo.
+- User-disjoint train/validation/test splits, train-only scaling and inspectable JSON models.
+- Paired plaintext/CKKS measurements, encrypted-field cost analysis and simulated event-arrival replay.
+- A complete **99-point threshold sweep from 0.01 to 0.99**, including raw scores, individual decisions, manifests and figures.
 
-## 可重現研究入口（2026-12-01）
+## System architecture
 
-後續研究已接續至獨立本機分支，原Demo與歷史結果保留。研究工具請使用 `python -m experiments.run --help`；本機環境為 `.venv-research/Scripts/python.exe`。方法與命令見 [重現 SOP](docs/research/reproducibility.md)，目前狀態見 [PROGRESS](PROGRESS.md)，成果見 [離線 Research Dashboard](dashboard/index.html) 與 [研究所書審摘要](docs/research/admissions-summary.md)。
-
-**舊 `traffic_generation/core/traffic_benchmark.py` 的兩路皆使用明文推論，不能作為CKKS效能證據。** 新研究以strict CKKS API、逐次JSONL及manifest區分真密文／失敗，保留原始分數。所有目前分類與效能結果限受控合成應用session，不宣稱真實企業流量能力；原始cubic分數有超出[0,1]的結果，詳見 [研究限制](docs/research/research-limitations.md)。
-
-官方五小時本機自動化已啟用；需要主機及desktop app執行，互斥與驗收狀態見 [排程說明](docs/research/scheduling.md)。不使用Codex Bridge，也沒有遠端push／部署。
-
-APPAD（Adaptive Privacy-Preserving Anomaly Detection）實作專案：在異常偵測流程中，根據資料敏感度動態決定明文或加密處理。
-
-## 專案目標
-- 使用 Logistic Regression 進行異常偵測
-- 以欄位/紀錄敏感度規則決定是否啟用保護
-- 支援「明文 + 密文」混合資料流（Adaptive Protection）
-- 將最終決策留在 Client 端模組
-
-## 架構圖
-![APPAD 系統架構圖](APPAD.drawio.png)
-
-## 模組說明（目前主要使用）
-
-### 1) `classifier`（敏感度判定）
-- 主要功能：判斷資料欄位或事件是否屬於敏感資訊，提供加密決策依據。
-- 核心內容：
-  - `core/classifier.py`：敏感度分類器主流程。
-  - `core/feature_sensitivity.py`：欄位級敏感度判定與索引提取（如 `sensitive_indices`）。
-  - `core/rules.py`：敏感/非敏感規則、關鍵字與強制清單。
-- 輸出：敏感欄位清單（供 `adaptive_module` 決定哪些欄位要加密）。
-
-### 2) `adaptive_module`（自適應保護與流程協調）
-- 主要功能：接收敏感欄位判定結果，對資料執行「敏感欄位加密、非敏感欄位明文」的混合保護。
-- 核心內容：
-  - `core/adaptive_module.py`：欄位級保護策略實作。
-  - `core/mixed_protection.py`：明文/密文混合處理邏輯。
-  - `core/core.py`：APPAD 核心協調流程（整合分類器、加密、模型推論）。
-  - `demo/run_mixed_protection_demo.py`：端到端示範。
-- 輸出：可供模型使用的受保護資料結構與示範結果。
-
-### 3) `logistic_regression_model`（異常偵測模型）
-- 主要功能：提供異常偵測模型的訓練與推論能力。
-- 核心內容：
-  - `core/logistic_regression_plain.py`：明文資料推論流程。
-  - `core/logistic_regression_server.py`：伺服端 LR 推論封裝。
-  - `training/train_logistic_regression.py`：模型訓練與儲存。
-  - `inference/inference_tools.py`：可重用推論工具（載入模型、預測機率、預設資料/模型路徑）。
-  - `inference/run_logistic_regression_inference.py`：CLI 推論腳本（呼叫 `inference_tools`）。
-- 輸出：`output_lr/` 下的模型檔、指標報告與推論結果。
-
-### 4) `ckks_homomorphic_encryption`（同態加密）
-- 主要功能：封裝 CKKS 同態加密操作，供自適應保護流程使用。
-- 核心內容：
-  - `he_encryptor.py`：加密/解密或密文運算相關入口。
-- 輸出：敏感欄位密文表示（供後續安全計算或傳輸）。
-
-### 5) `traffic_generation`（隨機流量推論與效能評估）
-- 主要功能：隨機抽樣資料集流量，分別執行明文推論與敏感資料保護後推論，輸出準確率與延遲統計。
-- 核心內容：
-  - `core/traffic_benchmark.py`：抽樣、保護流程、推論與評估主邏輯。
-  - `scripts/run_traffic_benchmark.py`：可直接執行的 benchmark 腳本。
-- 輸出：
-  - `traffic_generation/output/traffic_benchmark_predictions.csv`（每筆樣本結果）
-  - `traffic_generation/output/traffic_benchmark_metrics.json`（整體 accuracy/precision/recall/f1 與 latency）
-
-## 可直接引用模組與方式
-
-### 1) `classifier`
-- 可引用：`SensitivityClassifier`、`FeatureSensitivityClassifier`、`need_he_flag_for_feature`
-- 範例：
-  - `from classifier import FeatureSensitivityClassifier`
-
-### 2) `adaptive_module`
-- 可引用：`AdaptiveModule`、`APPADCore`、`MixedProtectionPipeline`
-- 範例：
-  - `from adaptive_module import MixedProtectionPipeline`
-
-### 3) `logistic_regression_model`
-- 可引用（核心）：`LogisticRegressionPlain`、`ServerLR`
-  - `from logistic_regression_model import ServerLR`
-- 可引用（推論工具）：`load_trained_model`、`predict_probabilities`、`resolve_data_dir`、`resolve_model_path`
-  - `from logistic_regression_model.inference import load_trained_model, predict_probabilities`
-
-### 4) `ckks_homomorphic_encryption`
-- 可引用：`CKKSEncryptor`
-- 範例：
-  - `from ckks_homomorphic_encryption import CKKSEncryptor`
-
-### 5) `traffic_generation`
-- 可引用：`run_traffic_benchmark`
-- 範例：
-  - `from traffic_generation import run_traffic_benchmark`
-
-## 本地 Demo 一鍵啟動（Windows）
-
-雙擊 `start_demo.bat`（或在 PowerShell 執行 `.\start_demo.ps1`）即可完成部署並啟動 Demo：
-
-1. 自動尋找 Python 3.10~3.12（TenSEAL 不支援 3.13+），建立 `.venv311-tenseal` 虛擬環境
-2. 安裝 `requirements.txt`（已裝齊則略過）
-3. 前端 `npm install`（`node_modules` 已存在則略過）
-4. 啟動後端 API（`frontend/backend_api.py`，port 8000，最小化視窗）
-5. 啟動前端網站（Vite，自動開啟瀏覽器 http://localhost:5173）
-
-按 `Ctrl+C` 或關閉視窗即停止前後端服務。
-
-前置需求：已安裝 Node.js（含 npm）與 Python 3.10~3.12，其餘全自動。
-
-## `main.py` 執行方式
-
-`main.py` 為專案整合入口，**預設會啟動前端網站流程**：
-- 啟動 `frontend/backend_api.py`
-- 啟動前端開發伺服器並開啟網站
-- 之後由網站按鈕觸發分析執行
-
-### 預設（建議）
-- `python main.py`
-  - 不會直接執行 pipeline
-  - 不會先跑 privacy ratio sweep
-
-### 需要 CLI 跑 pipeline 時
-- `python main.py --pipeline [原本 pipeline 參數]`
-- 範例：
-  - `python main.py --pipeline --inference-mode mixed --skip-privacy-ratio-sweep`
-
-### 指令參數
-- `--dataset-path`：資料集 CSV 路徑（預設：`dataset/synthetic_web_auth_logs.csv`）
-- `--sample-size`：抽樣筆數（預設：`500`）
-- `--seed`：抽樣 random seed（預設：`42`）
-- `--inference-mode`：推論模式，`plaintext` 或 `ckks`（預設：`plaintext`）
-- `--output-dir`：輸出資料夾（預設：`output_results`）
-
-### 輸出檔案
-- `output_results/appad_main_predictions_<mode>.csv`
-- `output_results/appad_main_metrics_<mode>.json`
-
-## 專案檔案樹
-```text
-IDS_APPAD/
-├─ adaptive_module/
-│  ├─ core/
-│  │  ├─ adaptive_module.py
-│  │  ├─ core.py
-│  │  └─ mixed_protection.py
-│  └─ demo/
-│     └─ run_mixed_protection_demo.py
-├─ ckks_homomorphic_encryption/
-│  └─ he_encryptor.py
-├─ classifier/
-│  ├─ core/
-│  │  ├─ classifier.py
-│  │  ├─ feature_sensitivity.py
-│  │  └─ rules.py
-│  ├─ scripts/
-│  │  ├─ run_dataset.py
-│  │  └─ run_generate_sensitive_feature_list.py
-│  └─ data/
-│     ├─ sample_data.py
-│     └─ sensitive_feature_list.csv
-├─ logistic_regression_model/
-│  ├─ core/
-│  │  ├─ logistic_regression_plain.py
-│  │  └─ logistic_regression_server.py
-│  ├─ training/
-│  │  └─ train_logistic_regression.py
-│  ├─ inference/
-│  │  ├─ inference_tools.py
-│  │  └─ run_logistic_regression_inference.py
-│  └─ output_lr/
-├─ traffic_generation/
-│  ├─ core/
-│  │  └─ traffic_benchmark.py
-│  ├─ scripts/
-│  │  └─ run_traffic_benchmark.py
-│  └─ output/
-├─ data_preprocessing/
-│  └─ output/
-├─ dataset/
-│  └─ synthetic_web_auth_logs.csv
-├─ APPAD.drawio.png
-└─ README.md
+```mermaid
+flowchart LR
+    subgraph Client[Client trust boundary — private key stays here]
+        I[Input events] --> S[Sensitivity classification]
+        S --> F[Feature encoding]
+        F --> R[Adaptive routing]
+        R --> P[Plaintext protection path]
+        R --> H[Mixed HE protection]
+        D[Decrypt if encrypted] --> C[Sigmoid and client decision]
+    end
+    subgraph Server[Server — public context only for HTTP HE]
+        L[Logistic regression linear evaluation]
+    end
+    P --> L
+    H -->|Plain fields and CKKS ciphertexts| L
+    L -->|Plain or encrypted logit| D
 ```
+
+The HTTP/Demo path returns a logit and applies sigmoid on the client. The local research benchmark additionally evaluates an encrypted cubic activation; its score semantics differ. Plain fields, field names and request metadata remain visible to the server. [Architecture and trust boundaries](docs/architecture/README.md).
+
+## Detection performance
+
+Exact-sigmoid scores on the fixed **595-session test split**: 109 anomalies and 486 normal sessions. All metrics except F1 are percentages; F1 uses a 0–1 scale.
+
+| Threshold | Accuracy | Precision | Recall | F1 | FPR | FNR |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0.50 | 87.39% | 72.37% | 50.46% | 0.594595 | 4.32% | 49.54% |
+| 0.38 | 87.23% | 65.71% | 63.30% | 0.644860 | 7.41% | 36.70% |
+| 0.32 | 85.55% | 59.50% | 66.06% | 0.626087 | 10.08% | 33.94% |
+| 0.28 | 84.87% | 56.93% | 71.56% | 0.634146 | 12.14% | 28.44% |
+
+**0.50** remains the model/application default. The full sweep selected **0.28 using validation F1**. **0.38** is the highest F1 observed after inspecting the test curve: a descriptive, potentially optimistic result rather than an independently validated choice. **0.32** was selected within the earlier restricted 0.50–0.32 sweep, which remains preserved. No deployment threshold changed. [Results and confusion matrices](docs/research/threshold-sweep-full-results.md).
+
+## Threshold sensitivity analysis
+
+![Actual 99-point precision, recall and F1 curves](results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b/precision-recall-f1.png)
+
+Lower thresholds generally recover more anomalies while increasing false positives. Choosing an operating point requires explicit false-alarm and missed-anomaly costs; F1 alone does not establish a deployment optimum. Undefined precision is retained as null/blank/NA.
+
+Five CKKS runs reuse the same 96 test sessions. On the primary paired run, plaintext versus raw encrypted-cubic decisions disagree on **0/96 at 0.50**, **2/96 at 0.38**, **2/96 at 0.32**, and **7/96 at 0.28**. Cubic scores outside [0,1] are preserved. Threshold selection and score calibration remain research questions. [Protocol](docs/research/threshold-sweep-full-protocol.md) · [Complete tables, scores and manifests](results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b/README.md).
+
+## Homomorphic encryption performance
+
+Measured on Windows 11 x86-64, CPython 3.12.16, TenSEAL 0.3.18, 12 logical CPUs and 31.67 GiB RAM. CKKS uses degree 16,384, coefficient bits [60,40,40,40,40,60], scale 2^40 and one scalar per ciphertext.
+
+| Measurement | Observed result | Scope |
+|---|---:|---|
+| Plaintext inference median | 0.01465 ms | First formal process, 96 rows; evaluation stage |
+| CKKS inference median | 25.16575 ms | Same process/rows; encrypted linear + cubic evaluation |
+| Plaintext end-to-end median | 0.05805–0.07055 ms | Range of five process medians |
+| CKKS end-to-end median | 70.809–77.385 ms | Same five runs, four encrypted model fields |
+| Four input ciphertexts, mean total | 4,214,358 bytes (4.02 MiB) | Excludes auxiliary zero ciphertext and context |
+| One / two / four encrypted fields | 39.780 / 52.421 / 80.418 ms | Separate 32-row ablations; unequal privacy coverage |
+| Dispatch at target 20 sessions/s | 20.00 / 19.65 / 12.24 sessions/s | 0% / 50% / 100% HE, 40-event local replay |
+
+Local end-to-end timing excludes cold initialization, serialization diagnostics and network transport. Replay includes dispatch delays and writer backpressure; it measures synthetic sessions, not packets or HTTP capacity. Background host load was uncontrolled. The two-client HTTP test establishes correctness, not network performance. [Measurements](docs/research/experiment-results.md) · [Timing limitations](docs/research/performance-analysis.md) · [Offline dashboard](dashboard/index.html).
+
+## Quick start
+
+Requirements: **64-bit CPython 3.12**, Node.js 22, and npm. TenSEAL is required for HE; Python 3.13+ is not supported by this setup. From the repository root, the PowerShell example assumes `python` selects your installed Python 3.12 before creating the environment:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m scripts.prepare_demo
+Set-Location frontend
+npm ci --ignore-scripts
+npm run build
+Set-Location ..
+.\.venv\Scripts\python.exe main.py
+```
+
+Vite opens the Web Demo and proxies `/api` to Flask on **127.0.0.1:8000**. Use the single-record demonstration to inspect sensitivity, protected fields, server inference and client decision, or run a small batch. Stop with Ctrl+C. Generated artifacts go to ignored `output_results/`.
+
+`prepare_demo` exports the published model and its exact scaled synthetic splits into the application's existing layout, without retraining or overwriting files. Inspect existing outputs before explicitly using `--overwrite`. The threshold stays at 0.50. Only load trusted joblib files.
+
+Windows shortcut after installing Python/Node: `./start_demo.ps1` or `start_demo.bat`; `-PrepareOnly` validates setup without starting services. On Linux/macOS use `.venv/bin/python`. [Separate API/UI processes and Docker](docs/operations.md).
+
+For a separate inference server and HTTP client batch, use two terminals after preparing the demo:
+
+```powershell
+.\.venv\Scripts\python.exe -m server_module.server_app --host 127.0.0.1 --port 5001
+# Second terminal, from the repository root:
+.\.venv\Scripts\python.exe main.py --pipeline --inference-mode ckks --sample-size 4 --skip-privacy-ratio-sweep --server-url http://127.0.0.1:5001
+```
+
+Services bind to loopback by default. Context identifiers provide routing, not authentication; enterprise deployment has not been validated.
+
+## Reproduce the experiments
+
+Install the measured environment with `python -m pip install -r experiments/requirements-research.lock.txt`, then run `python -m pytest tests -q`. The lock records the measured environment, including transitive packages. Direct application/research/test dependencies are separated in the root requirement files.
+
+```powershell
+python -m experiments.run --help
+python -m scripts.unpack_evidence
+python -m experiments.run verify --index results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json
+python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b --junit results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3/test-results.xml --no-update-docs
+```
+
+The compact evidence archive restores original synthetic raw runs and the fixed measured-source snapshot, protecting different existing local files. The readout independently rebuilds all 214,038 decisions from public scores. Its historical test XML is evidence, not a new test execution.
+
+For data generation/training, real CKKS benchmarks, threshold sweeps, statistics and figure generation, follow the [reproduction guide](docs/research/reproducibility.md). Every run gets a new directory; published numbers remain frozen. No enterprise traffic dataset is included.
+
+## Repository structure
+
+```text
+classifier/                    Record and field sensitivity rules
+adaptive_routing/              Encoding, routing policy and client orchestration
+adaptive_module/               Plain/mixed protection payloads
+ckks_homomorphic_encryption/    Client CKKS context and encryption
+logistic_regression_model/     Model loading, inference and CSV training tools
+server_module/                 Local/HTTP server, remote client, serialization
+decision_module/               Client decryption, sigmoid and classification
+pipeline/                      Batch and end-to-end application entry points
+frontend/                      Flask Demo API and React interface
+experiments/                   Research CLI, configs and measured environment lock
+results/                       Frozen studies, figures, summaries and raw archive
+docs/                          Architecture, operations, research and release audit
+deployment/                    Docker using canonical source modules
+scripts/                       Demo preparation, evidence restore and audit
+tests/                         Functional, real CKKS, HTTP and research checks
+```
+
+The older 10,000-row CSVs in `dataset/` remain inputs to historical demonstration utilities, separate from the controlled 4,000-session study. [Cleanup decisions and inventory](docs/maintenance/README.md).
+
+## Research limitations and future work
+
+The workload is synthetic with overlapping feature distributions. False positives and missed anomalies remain substantial. User-disjoint splits do not establish cross-organization generalization. The test set has been reused for exploratory analyses. Cubic approximation can change classifications and produce values outside the probability interval. Partial-field ablations provide less privacy coverage. Enterprise deployment and comprehensive system security remain unvalidated.
+
+Future work includes improving detection while controlling false positives, cost-sensitive threshold selection, multi-stage anomaly verification, plaintext/encrypted score calibration and cross-environment performance evaluation. [Detailed limitations](docs/research/research-limitations.md).
+
+## Contributors and academic information
+
+Project repository: [andy0716NTUT/IDS_APPAD](https://github.com/andy0716NTUT/IDS_APPAD). Original system work and subsequent research improvements are distinguished in [contribution provenance](docs/research/contributions.md); [Git contributors](https://github.com/andy0716NTUT/IDS_APPAD/graphs/contributors) record authorship. Team roles, advisor and formal academic affiliation require the team's confirmation and are not inferred here. Included papers are prior literature, not APPAD's measured results.
+
+## License
+
+No project-wide `LICENSE` file is present. Licensing terms require confirmation from the project owner. [Third-party frontend attribution](frontend/ATTRIBUTIONS.md) does not assign a license to the whole project.

@@ -1,25 +1,25 @@
-## 自適應路由模組實作（Adaptive Routing）
+# Adaptive routing
 
-把前面幾週做好的模組串起來，真正落地「自適應路由」：
+`AdaptiveRouter` classifies sensitivity, encodes numeric features, chooses a
+plaintext or mixed-CKKS route and delegates the final decision to the client.
+`IDSSystem` provides event-level orchestration and latency accounting.
 
-- **classifier**：對整筆事件做敏感度/風險判斷（LOW / MEDIUM / HIGH）
-- **ckks_homomorphic_encryption**：對欄位做敏感度判斷，並組裝 `{"plain":..., "encrypted":...}` payload
-- **adaptive_module**：APPAD 的角色分工（Client 決策/解密、Server 推論）
+- HIGH sensitivity requires HE; LOW uses plaintext.
+- MEDIUM uses the configured latency/privacy utility policy and measured EMA.
+- Network RTT and privacy-gain settings are model assumptions, not measured network latency or a security proof.
+- An encryptor must be injected. There is no fake-ciphertext fallback.
+- `SimpleRecordEncoder` preserves fractional model features, including scaled IDs and failed-attempt values. String categories use deterministic encodings.
 
-### 模組結構
+Use the prepared, scaled synthetic model/data for the current demonstration:
 
-- `adaptive_routing/adaptive_router.py`：路由決策 + 端到端流程（plaintext vs mixed-HE）
-- `adaptive_routing/feature_encoder.py`：把原始 record 編碼為數值，確保 HE 可運作
-- `adaptive_routing/run_adaptive_routing_demo.py`：demo（讀 dataset 前幾筆，跑路由與結果）
-
-### 运行方式
-
-在专案根目录执行：
-
-```bash
-python -m adaptive_routing.run_adaptive_routing_demo
+```powershell
+python -m scripts.prepare_demo
+python -m adaptive_routing.run_adaptive_routing_demo --n 4
 ```
 
-> 若已安裝 `phe`（Paillier encryptor 用）：`pip install phe`，demo 會使用真正的 Paillier HE。
-> 若未安裝，會**自動 fallback** 到 `FakeEncryptor(simulated HE)`，仍可端到端展示 routing + mixed payload + client-side decrypt 的流程（PoC 用途）。
+Output is written to ignored `output_results/adaptive-routing-demo.json`.
+The historical raw CSV encoding and old Paillier/FakeEncryptor descriptions are
+available in Git history. Current encryption is CKKS.
 
+See [architecture](../docs/architecture/README.md) and
+[research/application distinctions](../docs/research/system-workflow.md).
