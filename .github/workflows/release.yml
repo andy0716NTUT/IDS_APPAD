@@ -1,0 +1,59 @@
+name: Release validation
+on:
+  push:
+    branches: [main, release/appad-main-cleanup]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: experiments/requirements-research.lock.txt
+      - run: python -m pip install -r experiments/requirements-research.lock.txt ruff==0.17.6
+      - run: python -m ruff check .
+      - run: python -m pytest tests -q --junitxml=test-results.xml
+      - run: python -m scripts.prepare_demo
+      - run: python -m scripts.unpack_evidence
+      - run: python -m experiments.run verify --index results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json
+      - run: python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b --junit test-results.xml --no-update-docs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-test-results
+          path: test-results.xml
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm audit --audit-level=high
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash -n deployment/start_server.sh
+      - run: docker build -f deployment/Dockerfile -t appad-release .
+      - run: >-
+          docker run --rm --entrypoint python appad-release -c
+          "import tenseal; from server_module.server_app import create_app; from server_module.server import LRModelServer;
+          app = create_app(isolated=True, model_server=LRModelServer.from_weights({'user_id': 1.0}, 0.0));
+          assert app.test_client().get('/health').status_code == 200"

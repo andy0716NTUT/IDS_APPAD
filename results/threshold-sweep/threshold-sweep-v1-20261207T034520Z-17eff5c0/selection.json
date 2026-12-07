@@ -1,0 +1,30 @@
+{
+  "selection_split": "validation",
+  "objective": "max F1; ties precision then larger threshold",
+  "threshold": 0.32,
+  "validation_metrics": {
+    "n": 607,
+    "confusion_matrix": [
+      [
+        426,
+        52
+      ],
+      [
+        36,
+        93
+      ]
+    ],
+    "accuracy": 0.8550247116968699,
+    "precision": 0.6413793103448275,
+    "recall": 0.7209302325581395,
+    "f1": 0.6788321167883211,
+    "false_positive_rate": 0.1087866108786611,
+    "false_negative_rate": 0.27906976744186046,
+    "roc_auc": 0.9025169472284389,
+    "pr_auc_average_precision": 0.7444975931910112,
+    "positive_label": 1,
+    "threshold": 0.32,
+    "out_of_range_count": 0
+  },
+  "not_a_deployment_change": true
+}

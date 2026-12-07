@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-07T13:24:17.769999+08:00",
+  "mode": "MAINTENANCE",
+  "phase": "Maintenance after completed 99-point threshold sweep; research-branch publication authorized",
+  "branch": "codex/research-2026-11-30",
+  "handover_sha": "5553048c031bd6a14a67a166bab973422bb5f1cc",
+  "formal_measurement_git_sha": "19ce64c",
+  "current_head_instruction": "Read git rev-parse HEAD; committed state cannot contain its own commit SHA. Runtime checkpoint records observed current HEAD.",
+  "authoritative_evidence_index": "results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json",
+  "tests": {
+    "passed": 95,
+    "artifact": "results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3/test-results.xml"
+  },
+  "schedule": {
+    "id": "ids-appad",
+    "status": "ACTIVE",
+    "interval_hours": 5,
+    "timezone": "Asia/Taipei",
+    "observed_trigger": "official automation memory persisted 2026-12-01T04:32:03+08:00; skipped active root research lock",
+    "evidence": "results/processed/schedule-verification-20261201T004448Z-5d644a4c/verification.json",
+    "desktop_required": true
+  },
+  "completed": [
+    "A0/A1 reused without rerun",
+    "strict real CKKS stages and public-only evaluator",
+    "train-only scaler and user-disjoint synthetic quality / User ID ablation",
+    "5 independent formal processes x96 fixed unique test rows",
+    "four arrival scenarios and actual replay",
+    "sample count / encrypted field count / sensitivity ratio matrix",
+    "measured plaintext lazy context optimization",
+    "two-client real loopback context isolation",
+    "raw JSONL, immutable run IDs, manifests and checkpoints",
+    "statistics, PNG/SVG figures, offline dashboard and research/admissions reports",
+    "19-point threshold sweep with validation selection, descriptive test peak, full plaintext / CKKS score exports and verified decisions",
+    "99-point full-range threshold scan, NA precision handling, portable reconstruction and exact overlap validation against published 19-point study"
+  ],
+  "conditional_backlog": [
+    {
+      "id": "real-data-external-validity",
+      "status": "BLOCKED",
+      "reason": "historical dataset provenance/license and model training manifest unknown",
+      "resume_only_when": "new verified provenance/license and model/data evidence exists"
+    },
+    {
+      "id": "external-http-deployment",
+      "status": "OUT_OF_VERIFIED_SCOPE",
+      "reason": "no TLS, authentication or external deployment authorization; context ID is routing only",
+      "resume_only_when": "concrete deployment requirement and verified security conditions"
+    },
+    {
+      "id": "native-operational-observation",
+      "status": "MAINTENANCE",
+      "reason": "actual overlap skip verified; no claim about shutdown/missed-run behavior or complete unlocked automatic research run"
+    }
+  ],
+  "next_action": "Acquire research lock, inspect current Git/source/evidence. If no new research-relevant evidence, do not repeat experiments or add features; record no-op in automation memory and release lock.",
+  "privacy": "No keys, contexts, ciphertext bodies, real PII or unknown-license datasets included in version control.",
+  "final_integrity_verification": "results/processed/verification-20261201T005344Z-7e5aebbc/verification.json",
+  "browser_qa": {
+    "images_loaded": 12,
+    "images_total": 12,
+    "horizontal_overflow": false,
+    "scope": "Chrome desktop; responsive CSS present, no separate mobile viewport claim",
+    "preview_server": "stopped"
+  },
+  "threshold_study": {
+    "protocol": "threshold-sweep-v2-full-2026-12-07",
+    "run": "results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b",
+    "readout": "results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3",
+    "grid": "0.01 through 0.99 inclusive, step 0.01; 99 thresholds",
+    "validation_selected_threshold": 0.28,
+    "exploratory_test_peak_threshold": 0.38,
+    "test_peak_metrics": {
+      "precision": 0.6571428571428571,
+      "recall": 0.6330275229357798,
+      "f1": 0.6448598130841121
+    },
+    "deployment_default_changed": false,
+    "per_row_decisions_verified": 214038,
+    "publication": {
+      "authorization": "Explicit user request on 2026-12-07 to save and push all threshold-study results to GitHub",
+      "remote": "origin",
+      "branch": "codex/research-2026-11-30",
+      "constraints": "normal push only; no force push or main merge; no key/context/ciphertext or historical unknown-license dataset",
+      "verification": "Compare git rev-parse HEAD to git ls-remote origin refs/heads/codex/research-2026-11-30; local runtime receipt records actual published SHA"
+    },
+    "previous_overlap_verification": "results/threshold-sweep-analysis/threshold-overlap-v1-v2-20261207T052417Z-f85a9c6c/verification.json"
+  },
+  "previous_threshold_study": {
+    "protocol": "threshold-sweep-v1-2026-12-07",
+    "run": "results/threshold-sweep/threshold-sweep-v1-20261207T034520Z-17eff5c0",
+    "readout": "results/threshold-sweep-analysis/threshold-readout-20261207T035357Z-86195a80",
+    "grid": "0.50 down to 0.32 inclusive; step 0.01; 19 thresholds",
+    "validation_selected_threshold": 0.32,
+    "exploratory_test_peak_threshold": 0.38,
+    "test_peak_metrics": {
+      "precision": 0.6571428571428571,
+      "recall": 0.6330275229357798,
+      "f1": 0.6448598130841121
+    },
+    "deployment_default_changed": false,
+    "per_row_decisions_verified": 41078,
+    "publication": {
+      "authorization": "Explicit user request on 2026-12-07 to save and push all threshold-study results to GitHub",
+      "remote": "origin",
+      "branch": "codex/research-2026-11-30",
+      "constraints": "normal push only; no force push or main merge; no key/context/ciphertext or historical unknown-license dataset",
+      "verification": "Compare git rev-parse HEAD to git ls-remote origin refs/heads/codex/research-2026-11-30; local runtime receipt records actual published SHA"
+    }
+  },
+  "release_integration": {
+    "branch": "release/appad-main-cleanup",
+    "base": "main",
+    "source_research_commit": "8013ae61085293b0a04b90a3af8f694140846de2",
+    "scope": "Formal release cleanup and documentation; no new research or threshold deployment",
+    "validation_tests": 103,
+    "notes": "Preserve all frozen evidence. Subsequent research requires a concrete task; do not modify the release for speculative improvements."
+  }
+}

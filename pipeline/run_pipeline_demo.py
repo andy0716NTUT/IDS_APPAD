@@ -8,8 +8,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import json
-import sys
 from pathlib import Path
 
 from pipeline.end_to_end import EndToEndPipeline, PipelineConfig
@@ -32,13 +30,13 @@ def main(argv: list[str] | None = None) -> None:
         output_dir=output_dir,
     )
 
-    print(f"=== IDS APPAD End-to-End Pipeline ===")
+    print("=== IDS APPAD End-to-End Pipeline ===")
     print(f"Sample size: {args.sample_size}  |  Threshold: {args.threshold}  |  Seed: {args.seed}")
     print()
 
     pipeline = EndToEndPipeline(config)
 
-    print(f"Server weights (from trained model):")
+    print("Server weights (from trained model):")
     for k, v in pipeline.server.weights.items():
         print(f"  {k}: {v:.6f}")
     print(f"  bias: {pipeline.server.bias:.6f}")

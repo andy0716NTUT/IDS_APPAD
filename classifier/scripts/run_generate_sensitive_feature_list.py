@@ -27,12 +27,7 @@ COLUMN_MAPPING = {
 
 
 def main():
-    # 專案根目錄（Week?/ 之上的那一層）
     base_dir = Path(__file__).resolve().parents[2]
-    dataset_path = base_dir / "dataset" / "synthetic_web_auth_logs.csv"
-
-    df = pd.read_csv(dataset_path)
-
     # 我們的敏感度是對「內部欄位名稱」來判斷
     internal_feature_names = list(set(COLUMN_MAPPING.values()))
 

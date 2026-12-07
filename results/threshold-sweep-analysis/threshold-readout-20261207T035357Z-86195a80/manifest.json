@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "source_manifest_sha256": "58d183a8d97374694dea4b7146d8486498177baaacbaa9255addd5cf394ad8d7",
+  "artifacts_sha256": {
+    "readout.json": "7a3743d76b287eeb11e45c1ed106f7d7152b154c1b960672e6a71c59da768c67",
+    "REPORT.md": "81fcbd6726421f948f058994952c39c7fe59a335ff8ebb142ca0a5524d2f6022",
+    "research-threshold-candidates.json": "a0e3792c6d256a1cb8a71c76730c496ada3f431c6de7fc2d4c8b652c141417ec",
+    "test-results.xml": "a84571e36155b739471430ddae9ac70620b39e18cf1c21e499cef764441ffdf5",
+    "source-ckks-manifests/formal-local-v1-20261130T154532Z-ecedd582.json": "8a7373d5e0f952e488d4691c598a289263d4ba41b58cdac01fe8bbc22149b505",
+    "source-ckks-manifests/formal-local-v1-20261130T154548Z-7ed6da3a.json": "16ed4e169a45738e73e77038149222248ce80e65ddf74f66dd42e382c9e3e360",
+    "source-ckks-manifests/formal-local-v1-20261130T154604Z-3836833c.json": "ec175336da37a9a64c8f7ec195b34b888341f9a21b4f352ebf3562c7e920f12b",
+    "source-ckks-manifests/formal-local-v1-20261130T154621Z-5597bde9.json": "240c4435c447d6ffd2dcd7f605ff436c5484bc2bf8c6d7f7f793fb28c8b1f684",
+    "source-ckks-manifests/formal-local-v1-20261130T154637Z-9c374969.json": "6e119cb5ff83e60965181fbb0bec86dea595d63225f665dbffbabad9d96e5d09"
+  }
+}

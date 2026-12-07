@@ -1,0 +1,15 @@
+{
+  "model_sha256": "414314769b0da77ad94785ab28c6f590ae22843691c097abc0ba420854278fc3",
+  "validation_selected": {
+    "threshold": 0.32,
+    "score_semantics": "exact sigmoid",
+    "objective": "validation F1"
+  },
+  "exploratory_test_peak": {
+    "threshold": 0.38,
+    "score_semantics": "exact sigmoid",
+    "objective": "post-hoc test F1; biased descriptive peak"
+  },
+  "deployment_applied": false,
+  "original_model_threshold": 0.5
+}

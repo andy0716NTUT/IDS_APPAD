@@ -1,45 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
-
-
-class PaillierEncryptor:
-    """
-    使用 `phe` 套件實作的簡單 Paillier 同態加密封裝。
-
-    - 對數值型資料（int / float / numpy 數值）做加密
-    - 回傳的是 Paillier 密文物件，可在之後做同態加法等運算
-
-    使用前請先安裝依賴：
-        pip install phe
-    """
-
-    def __init__(self, key_length: int = 1024) -> None:
-        try:
-            from phe import paillier  # type: ignore
-        except ImportError as e:  # pragma: no cover
-            raise ImportError(
-                "需要安裝 `phe` 套件才能使用 PaillierEncryptor，"
-                "請先執行：pip install phe"
-            ) from e
-
-        self._paillier = paillier
-        self.public_key, self._private_key = paillier.generate_paillier_keypair(
-            n_length=key_length
-        )
-
-    def encrypt(self, value: Any):
-        """將單一數值加密成 Paillier 密文。"""
-        try:
-            numeric_value = float(value)
-        except (TypeError, ValueError) as e:
-            raise TypeError(
-                f"PaillierEncryptor 目前只支援數值型資料，收到的值為: {value!r}"
-            ) from e
-        return self.public_key.encrypt(numeric_value)
-
-    def decrypt(self, ciphertext):
-        return self._private_key.decrypt(ciphertext)
+from time import perf_counter_ns
 
 
 class CKKSEncryptor:
@@ -58,6 +20,7 @@ class CKKSEncryptor:
         poly_modulus_degree: int = 16384,
         coeff_mod_bit_sizes: list[int] | None = None,
         global_scale_bits: int = 40,
+        n_threads: int | None = None,
     ) -> None:
         try:
             import tenseal as ts  # type: ignore
@@ -72,14 +35,31 @@ class CKKSEncryptor:
         # "scale out of bounds"，導致 sigmoid 退回明文計算。
         bit_sizes = coeff_mod_bit_sizes or [60, 40, 40, 40, 40, 60]
         self._ts = ts
+        self.parameters = {
+            "poly_modulus_degree": poly_modulus_degree,
+            "coeff_mod_bit_sizes": list(bit_sizes),
+            "global_scale_bits": global_scale_bits,
+            "packing": "one_scalar_per_ciphertext",
+            "n_threads": n_threads,
+        }
+        self.initialization_timings_ns = {}
+        started = perf_counter_ns()
         self.context = ts.context(
             ts.SCHEME_TYPE.CKKS,
             poly_modulus_degree=poly_modulus_degree,
             coeff_mod_bit_sizes=bit_sizes,
+            **({"n_threads": n_threads} if n_threads is not None else {}),
         )
+        # TenSEAL context creation includes default key creation. Do not
+        # mislabel this as key-free parameter initialization.
+        self.initialization_timings_ns["context_with_default_keys"] = perf_counter_ns() - started
         self.context.global_scale = 2 ** global_scale_bits
+        started = perf_counter_ns()
         self.context.generate_galois_keys()
+        self.initialization_timings_ns["galois_keys"] = perf_counter_ns() - started
+        started = perf_counter_ns()
         self.context.generate_relin_keys()
+        self.initialization_timings_ns["explicit_relin_keys"] = perf_counter_ns() - started
 
     # 給 AdaptiveModule 用的介面
     def encrypt(self, value: Any):

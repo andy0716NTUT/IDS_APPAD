@@ -1,0 +1,347 @@
+{
+  "matrix_source": "matrix-v1-20261130T160058Z-f130ee93",
+  "matrix_manifest_sha256": "08a63af6066277afde09f22ee57c1da09e29997701eab6dd3ea8774ed02e929f",
+  "note": "one independent process per condition, exploratory, no CI; privacy coverage differs",
+  "metadata_erratum": "Initial matrix child manifests inherited the static full-encryption scenario label; actual_path, encrypted_fields and encryption_contract correctly mark 1/2-field partial coverage. Analyses use actual fields. Raw records retained unchanged; label fixed for future runs.",
+  "field_count": [
+    {
+      "run": "matrix-fields1-n8-20261130T160102Z-41c36e7a",
+      "rows": 8,
+      "encrypted_fields": 1,
+      "attempted": 8,
+      "successful": 8,
+      "fallback": 0,
+      "ciphertext_bytes": {
+        "n": 8,
+        "mean": 1053775.375,
+        "median": 1053775.0,
+        "sample_sd": 293.18299380616,
+        "iqr": 389.75,
+        "min": 1053222.0,
+        "max": 1054078.0
+      },
+      "ckks_e2e_ms": {
+        "n": 8,
+        "mean": 42.964574999999996,
+        "median": 43.16805,
+        "sample_sd": 1.2071775106184077,
+        "iqr": 1.6352249999999984,
+        "min": 40.8618,
+        "max": 44.3104
+      },
+      "ckks_inference_ms": {
+        "n": 8,
+        "mean": 22.1721625,
+        "median": 22.047449999999998,
+        "sample_sd": 1.5914546256603468,
+        "iqr": 2.431425000000001,
+        "min": 20.4218,
+        "max": 24.8993
+      },
+      "observed_pair_stream_rows_per_second": 16.37944625187084,
+      "stream_scope": "plaintext+CKKS pair stream including diagnostic serialization and raw IO between first/last E2E",
+      "sampled_peak_rss_bytes": 625131520
+    },
+    {
+      "run": "matrix-fields2-n8-20261130T160108Z-bfa57b68",
+      "rows": 8,
+      "encrypted_fields": 2,
+      "attempted": 8,
+      "successful": 8,
+      "fallback": 0,
+      "ciphertext_bytes": {
+        "n": 8,
+        "mean": 2106990.625,
+        "median": 2106936.5,
+        "sample_sd": 501.35243876652567,
+        "iqr": 649.75,
+        "min": 2106366.0,
+        "max": 2107765.0
+      },
+      "ckks_e2e_ms": {
+        "n": 8,
+        "mean": 54.2728375,
+        "median": 54.4272,
+        "sample_sd": 2.7632187400811605,
+        "iqr": 3.152850000000001,
+        "min": 50.8834,
+        "max": 59.2451
+      },
+      "ckks_inference_ms": {
+        "n": 8,
+        "mean": 23.704749999999997,
+        "median": 23.2232,
+        "sample_sd": 1.5816185127899838,
+        "iqr": 2.551400000000001,
+        "min": 21.7145,
+        "max": 25.7501
+      },
+      "observed_pair_stream_rows_per_second": 12.686145397181011,
+      "stream_scope": "plaintext+CKKS pair stream including diagnostic serialization and raw IO between first/last E2E",
+      "sampled_peak_rss_bytes": 627441664
+    },
+    {
+      "run": "matrix-fields4-n8-20261130T160114Z-2a65ee04",
+      "rows": 8,
+      "encrypted_fields": 4,
+      "attempted": 8,
+      "successful": 8,
+      "fallback": 0,
+      "ciphertext_bytes": {
+        "n": 8,
+        "mean": 4213913.875,
+        "median": 4214026.0,
+        "sample_sd": 1182.225677936082,
+        "iqr": 1678.75,
+        "min": 4212420.0,
+        "max": 4215708.0
+      },
+      "ckks_e2e_ms": {
+        "n": 8,
+        "mean": 80.00876249999999,
+        "median": 79.5401,
+        "sample_sd": 4.101118167015116,
+        "iqr": 7.234199999999987,
+        "min": 75.0129,
+        "max": 85.2102
+      },
+      "ckks_inference_ms": {
+        "n": 8,
+        "mean": 28.2397375,
+        "median": 27.4028,
+        "sample_sd": 3.404774263521111,
+        "iqr": 1.2540499999999994,
+        "min": 25.1971,
+        "max": 36.276
+      },
+      "observed_pair_stream_rows_per_second": 8.34992707382442,
+      "stream_scope": "plaintext+CKKS pair stream including diagnostic serialization and raw IO between first/last E2E",
+      "sampled_peak_rss_bytes": 633196544
+    },
+    {
+      "run": "matrix-fields1-n32-20261130T160121Z-d1f896d2",
+      "rows": 32,
+      "encrypted_fields": 1,
+      "attempted": 32,
+      "successful": 32,
+      "fallback": 0,
+      "ciphertext_bytes": {
+        "n": 32,
+        "mean": 1053640.84375,
+        "median": 1053771.5,
+        "sample_sd": 368.5420367650117,
+        "iqr": 608.75,
+        "min": 1052863.0,
+        "max": 1054205.0
+      },
+      "ckks_e2e_ms": {
+        "n": 32,
+        "mean": 40.373384375,
+        "median": 39.77995,
+        "sample_sd": 2.318209575834316,
+        "iqr": 2.471250000000005,
+        "min": 37.2221,
+        "max": 46.9291
+      },
+      "ckks_inference_ms": {
+        "n": 32,
+        "mean": 20.090906249999996,
+        "median": 19.84485,
+        "sample_sd": 1.6266664913722253,
+        "iqr": 2.239099999999997,
+        "min": 18.1208,
+        "max": 25.6141
+      },
+      "observed_pair_stream_rows_per_second": 16.884142334375138,
+      "stream_scope": "plaintext+CKKS pair stream including diagnostic serialization and raw IO between first/last E2E",
+      "sampled_peak_rss_bytes": 625475584
+    },
+    {
+      "run": "matrix-fields2-n32-20261130T160128Z-c3c39c05",
+      "rows": 32,
+      "encrypted_fields": 2,
+      "attempted": 32,
+      "successful": 32,
+      "fallback": 0,
+      "ciphertext_bytes": {
+        "n": 32,
+        "mean": 2107134.09375,
+        "median": 2107138.5,
+        "sample_sd": 595.4655191325577,
+        "iqr": 963.5,
+        "min": 2105547.0,
+        "max": 2108074.0
+      },
+      "ckks_e2e_ms": {
+        "n": 32,
+        "mean": 53.036396875,
+        "median": 52.42075,
+        "sample_sd": 2.868180729614481,
+        "iqr": 4.614125000000001,
+        "min": 48.5022,
+        "max": 58.7702
+      },
+      "ckks_inference_ms": {
+        "n": 32,
+        "mean": 22.724021875,
+        "median": 22.0056,
+        "sample_sd": 1.8929533867332171,
+        "iqr": 3.110624999999999,
+        "min": 19.793,
+        "max": 26.2353
+      },
+      "observed_pair_stream_rows_per_second": 12.34686749361098,
+      "stream_scope": "plaintext+CKKS pair stream including diagnostic serialization and raw IO between first/last E2E",
+      "sampled_peak_rss_bytes": 627785728
+    },
+    {
+      "run": "matrix-fields4-n32-20261130T160136Z-48f0ddf2",
+      "rows": 32,
+      "encrypted_fields": 4,
+      "attempted": 32,
+      "successful": 32,
+      "fallback": 0,
+      "ciphertext_bytes": {
+        "n": 32,
+        "mean": 4214450.34375,
+        "median": 4214486.0,
+        "sample_sd": 711.5299104802724,
+        "iqr": 889.0,
+        "min": 4213187.0,
+        "max": 4216154.0
+      },
+      "ckks_e2e_ms": {
+        "n": 32,
+        "mean": 80.9885125,
+        "median": 80.418,
+        "sample_sd": 5.809298514242545,
+        "iqr": 8.775025,
+        "min": 71.2687,
+        "max": 95.7828
+      },
+      "ckks_inference_ms": {
+        "n": 32,
+        "mean": 29.432346875,
+        "median": 28.65875,
+        "sample_sd": 3.5017022652109455,
+        "iqr": 4.694475000000001,
+        "min": 24.6511,
+        "max": 41.4376
+      },
+      "observed_pair_stream_rows_per_second": 7.960788538992055,
+      "stream_scope": "plaintext+CKKS pair stream including diagnostic serialization and raw IO between first/last E2E",
+      "sampled_peak_rss_bytes": 633077760
+    }
+  ],
+  "sensitivity": [
+    {
+      "run": "traffic-20261130T160146Z-d8a321e8",
+      "ratio": 0.0,
+      "attempted": 40,
+      "actual_sensitive_count": 0,
+      "features_seed": 47,
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 20.509712502541284,
+        "dispatch_rate_per_second": 19.998068904423228,
+        "mean_lateness_ms": 0.37745,
+        "max_lateness_ms": 0.7743,
+        "observed_seconds": 1.9502955,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      },
+      "service_ms": {
+        "n": 40,
+        "mean": 0.077875,
+        "median": 0.07355,
+        "sample_sd": 0.01681375734026859,
+        "iqr": 0.014850000000000002,
+        "min": 0.0559,
+        "max": 0.1245
+      },
+      "response_ms": {
+        "n": 40,
+        "mean": 0.49434500000000003,
+        "median": 0.5058,
+        "sample_sd": 0.22237347880744024,
+        "iqr": 0.3224,
+        "min": 0.0966,
+        "max": 0.9385
+      }
+    },
+    {
+      "run": "traffic-20261130T160154Z-b25e2a21",
+      "ratio": 0.5,
+      "attempted": 40,
+      "actual_sensitive_count": 20,
+      "features_seed": 47,
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 20.15355497373362,
+        "dispatch_rate_per_second": 19.650427956089455,
+        "mean_lateness_ms": 41.71337,
+        "max_lateness_ms": 138.0827,
+        "observed_seconds": 1.9847615,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      },
+      "service_ms": {
+        "n": 40,
+        "mean": 40.572305,
+        "median": 35.425850000000004,
+        "sample_sd": 41.20884192551431,
+        "iqr": 81.13785,
+        "min": 0.0272,
+        "max": 89.5025
+      },
+      "response_ms": {
+        "n": 40,
+        "mean": 82.30752249999999,
+        "median": 84.49815,
+        "sample_sd": 49.44075350536437,
+        "iqr": 85.990425,
+        "min": 0.0888,
+        "max": 187.4442
+      }
+    },
+    {
+      "run": "traffic-20261130T160201Z-9e3d408d",
+      "ratio": 1.0,
+      "attempted": 40,
+      "actual_sensitive_count": 40,
+      "features_seed": 47,
+      "realized": {
+        "attempts": 40,
+        "failures": 0,
+        "successful_completion_rate_per_second": 12.2784804803317,
+        "dispatch_rate_per_second": 12.244744563482548,
+        "mean_lateness_ms": 598.5745225,
+        "max_lateness_ms": 1235.0424,
+        "observed_seconds": 3.2577321,
+        "timing_note": "response includes scheduling backlog; service excludes waiting; raw writer may delay later dispatches"
+      },
+      "service_ms": {
+        "n": 40,
+        "mean": 80.71332,
+        "median": 80.0538,
+        "sample_sd": 6.641019846348129,
+        "iqr": 8.893124999999998,
+        "min": 71.343,
+        "max": 99.0754
+      },
+      "response_ms": {
+        "n": 40,
+        "mean": 679.3077850000001,
+        "median": 637.3224,
+        "sample_sd": 376.378033739384,
+        "iqr": 647.4967749999998,
+        "min": 79.8065,
+        "max": 1307.7321
+      }
+    }
+  ],
+  "figures": [
+    "results/figures/matrix-analysis-20261130T160656Z-8a966a38/field-count-cost.png",
+    "results/figures/matrix-analysis-20261130T160656Z-8a966a38/count-and-sensitive-load.png"
+  ]
+}

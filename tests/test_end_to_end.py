@@ -15,7 +15,7 @@ def encryptor():
 
 @pytest.fixture(scope="module")
 def system(encryptor):
-    """Build a full IDSSystem with the real trained model."""
+    """Build IDSSystem with the explicit synthetic integration model."""
     server = TrainedModelServer()
     return IDSSystem(
         config=IDSSystemConfig(

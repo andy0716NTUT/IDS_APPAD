@@ -46,6 +46,7 @@ def test_context_uploaded_once(encryptor):
     )
 
     mock_ctx_resp = MagicMock(status_code=200)
+    mock_ctx_resp.json.return_value = {"ok": True, "context_id": "test-context"}
     mock_infer_resp = MagicMock(status_code=200)
     mock_infer_resp.json.return_value = {"type": "plain", "value": 0.0}
 
@@ -61,6 +62,7 @@ def test_context_uploaded_once(encryptor):
         # Second call: should NOT re-upload context
         remote.infer({"plain": {}, "encrypted": {"a": enc_val}})
         assert mock_post.call_count == 3  # only infer added
+        assert mock_post.call_args.kwargs["headers"] == {"X-APPAD-Context": "test-context"}
 
 
 def test_plain_inference_skips_context_upload(encryptor):

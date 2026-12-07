@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 from ckks_homomorphic_encryption.he_encryptor import CKKSEncryptor
-from server_module.server import TrainedModelServer, resolve_model_path
+from server_module.server import TrainedModelServer
 
 
 # ---------------------------------------------------------------------------
@@ -17,7 +17,7 @@ def encryptor():
 
 @pytest.fixture()
 def server_from_model():
-    """Load TrainedModelServer from the real lr_model.joblib."""
+    """Load the explicit synthetic integration model from conftest.py."""
     return TrainedModelServer()
 
 
@@ -100,7 +100,7 @@ def test_infer_unknown_fields_ignored(server_from_weights):
 # ---------------------------------------------------------------------------
 
 def test_infer_mixed_payload_decrypts_correctly(server_from_weights, encryptor):
-    """Mixed payload with Paillier encrypted fields should produce correct z after decryption."""
+    """Mixed payload with CKKS encrypted fields produces the correct logit."""
     enc_user_id = encryptor.encrypt(100.0)
 
     payload = {
@@ -115,10 +115,10 @@ def test_infer_mixed_payload_decrypts_correctly(server_from_weights, encryptor):
     }
     z_enc = server_from_weights.infer(payload)
 
-    # z_enc is a Paillier ciphertext. Decrypt to verify.
+    # Client decrypts the CKKS ciphertext to verify.
     z_plain = encryptor.decrypt(z_enc)
     # z = -1.0 + 0.5*2 + 1.0*3 + (-0.3)*10 + 0.0*100 = 0.0
-    assert abs(z_plain - 0.0) < 0.1  # Paillier has some floating point noise
+    assert abs(z_plain - 0.0) < 0.1
 
 
 def test_infer_encrypted_with_nonzero_weight(encryptor):
@@ -158,3 +158,29 @@ def test_real_model_infer_reasonable(server_from_model):
     # z should be a finite number, not NaN or Inf
     assert z == z  # not NaN
     assert abs(z) < 100  # reasonable range
+
+
+def test_plain_constructor_never_initializes_he(monkeypatch):
+    def forbidden(**_):
+        raise AssertionError("plaintext must not generate HE keys")
+    monkeypatch.setattr("server_module.server.LogisticRegressionCKKS", forbidden)
+    server = TrainedModelServer.from_weights({"x": 2.0}, bias=-1)
+    assert server.predict_proba_plain({"x": .5}) == .5
+    assert server.infer({"plain": {"x": .5}, "encrypted": {}}) == 0
+
+
+def test_ckks_model_initializes_once_and_reuses_weights(monkeypatch):
+    calls = []
+    sentinel = object()
+    def constructor(**kwargs):
+        calls.append(kwargs)
+        return sentinel
+    monkeypatch.setattr("server_module.server.LogisticRegressionCKKS", constructor)
+    server = TrainedModelServer.from_weights({"x": 2.0}, bias=-1)
+    assert server.ckks_model is server.ckks_model is sentinel
+    assert calls == [{"weights": {"x": 2.0}, "bias": -1.0}]
+
+
+def test_missing_explicit_model_still_fails(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        TrainedModelServer(model_path=tmp_path/"does-not-exist.joblib")

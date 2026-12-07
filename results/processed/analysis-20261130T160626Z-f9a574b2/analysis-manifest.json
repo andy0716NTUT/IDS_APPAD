@@ -1,0 +1,28 @@
+{
+  "source_artifacts": {
+    "results/raw/model-20261130T153726Z-2aa2977d": "733faf3cd572a8a96473a7133ee95e08878cadfa467d09a2ebe0cddd232f9bec",
+    "results/raw/formal-local-v1-20261130T154532Z-ecedd582": "8a7373d5e0f952e488d4691c598a289263d4ba41b58cdac01fe8bbc22149b505",
+    "results/raw/formal-local-v1-20261130T154548Z-7ed6da3a": "16ed4e169a45738e73e77038149222248ce80e65ddf74f66dd42e382c9e3e360",
+    "results/raw/formal-local-v1-20261130T154604Z-3836833c": "ec175336da37a9a64c8f7ec195b34b888341f9a21b4f352ebf3562c7e920f12b",
+    "results/raw/formal-local-v1-20261130T154621Z-5597bde9": "240c4435c447d6ffd2dcd7f605ff436c5484bc2bf8c6d7f7f793fb28c8b1f684",
+    "results/raw/formal-local-v1-20261130T154637Z-9c374969": "6e119cb5ff83e60965181fbb0bec86dea595d63225f665dbffbabad9d96e5d09"
+  },
+  "analysis_source_sha256": "3e20d96916ef5c6313f8a1531dda6c71bc4a911c863c797cf84abea8c6a2a5d5",
+  "summary_sha256": "bc369f46af4cedb143ebbb662208fbeb0768e34e985bc1286e3ce563264a9b71",
+  "figure_sha256": {
+    "ckks-stages.png": "a55836e506783348bb6110a8780ac0197bc3226329b2c1431ec2d1de692c1c3e",
+    "ckks-stages.svg": "1d38e4e384f4013140ea3832c9edbe5368e99f477263a696e2f0793149e900bd",
+    "classification-curves.png": "f311cff24bec2743458b3d9d378c3076e37d873a9a07d2537e8ecaf3227289c1",
+    "classification-curves.svg": "77cfc109e0c34079d9cde2ff52fef28b70ea657ab0ec959e363b4ed3b43b5a9c",
+    "latency-boxplot.png": "225be42d4f493012ba73879d436f908547bf1d27b89731b2fb6cdb8f488e4432",
+    "latency-boxplot.svg": "59b6ef6dc8cf641162e6acb94ec5743bfce6c2b497c4bed13b1c09a1d0b695ed",
+    "latency-ecdf.png": "87a9282948c85b822428e6d3cf19dcdf2ca31a33974b21f36311363ab48a5be7",
+    "latency-ecdf.svg": "1468228acfa567f02be81055af05f4e134bc721c50934b721bc6a22ab7f4bfae",
+    "paired-confusion.png": "a661f87b55d3662dbd16f745e877ae91810c1be471dfa614f8302eb52736b16b",
+    "paired-confusion.svg": "1f450666888c34687db2307e323c1022eba4f74c5f581beb8031a585335ea209",
+    "score-consistency.png": "3d90a1f975ac79bd63f3853319650ac94d449671607703bfec36d835af35107d",
+    "score-consistency.svg": "06c08058e7ecf909c3f416445ebe010e7399364dfc583fb5729e861826ed2b33",
+    "whole-run-resources.png": "02e869f80073e0f27f6f11b9b08877a97b29894a7d4860f001f73caa0c504cec",
+    "whole-run-resources.svg": "7598a447543583289a75ab0c0900847012816624e11dbbd80b579acc49b9f73d"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "status": "failed_startup",
+  "reason_code": "ValueError",
+  "cause": "analysis relative_to before resolve",
+  "annotation": "Retrospective annotation of observed console failure; no measurements removed or rewritten",
+  "valid_results": false
+}

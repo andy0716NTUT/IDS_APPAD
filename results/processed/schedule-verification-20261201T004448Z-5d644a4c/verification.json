@@ -1,0 +1,16 @@
+{
+  "automation_id": "ids-appad",
+  "status": "ACTIVE",
+  "interval_hours": 5,
+  "timezone": "Asia/Taipei",
+  "verification": "persisted official automation run memory reports real invocation and lock-skip; no research mutations",
+  "source_memory_sha256": "8a3eb70f23b543e17d7d4059061b45b4391d419152eeac5a8a2bf50314043f4e",
+  "memory_last_write_taipei": "2026-12-01T04:32:03.239900+08:00",
+  "exact_start_time": "not independently observed",
+  "lock_behavior": "SKIPPED_ACTIVE_RESEARCH",
+  "limits": [
+    "does not verify GUI-closed operation",
+    "does not verify shutdown/missed-run catch-up policy",
+    "completed non-overlapping research trigger remains future operational observation"
+  ]
+}

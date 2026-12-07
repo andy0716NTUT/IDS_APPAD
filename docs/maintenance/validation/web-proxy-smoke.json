@@ -1,0 +1,30 @@
+{
+  "url": "http://127.0.0.1:5173",
+  "single_record": {
+    "plaintext": {
+      "probability": 0.826413,
+      "decrypted": false
+    },
+    "ckks": {
+      "probability": 0.826412,
+      "decrypted": true
+    },
+    "mixed": {
+      "probability": 0.826412,
+      "decrypted": true
+    }
+  },
+  "batch": {
+    "plaintext": {
+      "http_status": 200
+    },
+    "ckks": {
+      "http_status": 200,
+      "hex_preview": true
+    },
+    "mixed": {
+      "http_status": 200,
+      "hex_preview": true
+    }
+  }
+}

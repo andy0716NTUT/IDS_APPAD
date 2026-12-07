@@ -1,0 +1,20 @@
+{
+  "protocol": "threshold-sweep-v1-2026-12-07",
+  "model_name": "with_user_id",
+  "source_model_run": "model-20261130T153726Z-2aa2977d",
+  "threshold_cents": [50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32],
+  "selection_split": "validation",
+  "selection_metric": "f1",
+  "tie_break": ["precision_descending", "threshold_descending"],
+  "paired_ckks_runs": [
+    "formal-local-v1-20261130T154532Z-ecedd582",
+    "formal-local-v1-20261130T154548Z-7ed6da3a",
+    "formal-local-v1-20261130T154604Z-3836833c",
+    "formal-local-v1-20261130T154621Z-5597bde9",
+    "formal-local-v1-20261130T154637Z-9c374969"
+  ],
+  "classification_rule": "finite raw score >= threshold; no rounding or clipping",
+  "model_retraining": false,
+  "score_source": "verified previously measured plaintext and real CKKS scores",
+  "deployment_change": false
+}

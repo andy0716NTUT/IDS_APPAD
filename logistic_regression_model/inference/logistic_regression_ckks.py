@@ -2,9 +2,19 @@ from __future__ import annotations
 
 import math
 import warnings
+from dataclasses import dataclass
 from typing import Any
 
 from ckks_homomorphic_encryption import CKKSEncryptor
+
+
+@dataclass
+class EncryptedInput:
+    """Client-side encryption output; no labels or hidden decrypt operations."""
+
+    zero: Any
+    values: dict[str, Any]
+    plain_part: float
 
 
 class LogisticRegressionCKKS:
@@ -54,6 +64,35 @@ class LogisticRegressionCKKS:
         except (TypeError, ValueError):
             return float(len(str(value).encode("utf-8")))
 
+    def encrypt_input(self, record: dict[str, Any], sensitive_fields: set[str]) -> EncryptedInput:
+        """Encryption boundary shared by legacy inference and research tools."""
+        zero = self.encryptor.encrypt(0.0)
+        encrypted = {
+            key: self.encryptor.encrypt(self._to_encryptable_scalar(record[key]))
+            for key in sorted(sensitive_fields) if key in record
+        }
+        plain_part = float(self.bias)
+        for feature, weight in self.weights.items():
+            if feature not in encrypted:
+                plain_part += weight * float(record.get(feature, 0.0) or 0.0)
+        return EncryptedInput(zero, encrypted, plain_part)
+
+    def encrypted_logit(self, prepared: EncryptedInput):
+        """Only homomorphic operations; the evaluator does not decrypt."""
+        z = prepared.zero
+        for feature, weight in self.weights.items():
+            if feature in prepared.values:
+                z = z + prepared.values[feature] * weight
+        return z + prepared.plain_part
+
+    def evaluate_encrypted(self, prepared: EncryptedInput):
+        """Strict ciphertext logit + cubic sigmoid. Errors propagate.
+
+        Research callers separately time final client decryption, retain the raw
+        score, and record failure; they never silently switch to plaintext.
+        """
+        return self._sigmoid_poly_encrypted(self.encrypted_logit(prepared))
+
     def predict_proba(
         self,
         record: dict[str, Any],
@@ -65,27 +104,11 @@ class LogisticRegressionCKKS:
         """
         sensitive = sensitive_fields or set()
 
-        z_plain_part = self.bias
-        z_enc = self.encryptor.encrypt(0.0)
-        encrypted_feature_list: list[str] = []
-
-        encrypted_sensitive_values: dict[str, Any] = {}
-        for feature in sorted(sensitive):
-            if feature not in record:
-                continue
-            value = self._to_encryptable_scalar(record.get(feature, 0.0))
-            encrypted_sensitive_values[feature] = self.encryptor.encrypt(value)
-            encrypted_feature_list.append(feature)
-
-        for feature, w in self.weights.items():
-            value = float(record.get(feature, 0.0) or 0.0)
-            if feature in encrypted_sensitive_values:
-                enc_x = encrypted_sensitive_values[feature]
-                z_enc = z_enc + (enc_x * w)
-            else:
-                z_plain_part += w * value
-
-        z_enc = z_enc + z_plain_part
+        prepared = self.encrypt_input(record, sensitive)
+        z_plain_part = prepared.plain_part
+        encrypted_sensitive_values = prepared.values
+        encrypted_feature_list = list(prepared.values)
+        z_enc = self.encrypted_logit(prepared)
 
         # 優先走密文 sigmoid；若底層不支援，fallback 成先解密 z 再算 sigmoid。
         try:

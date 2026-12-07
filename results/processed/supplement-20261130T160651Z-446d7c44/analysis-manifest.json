@@ -1,0 +1,17 @@
+{
+  "source_manifest_sha256": {
+    "traffic-20261130T154714Z-488846a8": "f42800b515d577ed29e845c78dae72f0f7baeda82721166f267657d2ff5e52d5",
+    "init-before-20261130T154913Z-edbe4d39": "fbb2f9adb6e9431696c56c9e165c2035abeb632d55b42bf7999e93f69a454dec",
+    "init-after-20261130T155003Z-bd25ea44": "63be6438872f25f70d29b031f16459f50280834e2eb17bb41e8dea5ccb79b8d3"
+  },
+  "analysis_source_sha256": "276a5395479c762552d64471664795c7d5bf5e70df3fe5b63c90639b373b42bc",
+  "summary_sha256": "ea0719329666260bcceccbe2c6cb9969658e1c0f7cd1def4153fbc77fa619e8d",
+  "figure_sha256": {
+    "plaintext-initialization-before-after.png": "086bb0caf41389884a047063b949c1c96eaf7f31a9e5b3c5edfd1be7057025ee",
+    "plaintext-initialization-before-after.svg": "b5ca737fbf207d852d86f0d18db9f4ad724cfd3454b0d5591cae062df6c6835f",
+    "traffic-rates-and-backlog.png": "7c3b1f559a468e8bf13d1377a165dd64cad27db8db5e5c6fe608aba67c8dd816",
+    "traffic-rates-and-backlog.svg": "5a344f81e94ace6cfd913f18a69a0237fef75e4975d56386166042fd7e47186f",
+    "traffic-response-ecdf.png": "69017e75138329329952700a763dca6e14bf266724b1161c9cf197bbb022665d",
+    "traffic-response-ecdf.svg": "9183c720347ed35454ba30650fd14e38f1f299a2af50aac965541621235f8ae9"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "evidence_index": "results/processed/release-20261201T004821Z-eecc1af8/evidence-index.json",
+  "evidence_index_sha256": "4d4af2f6f615a94cfba86efab48fb457bde8b3fb1164b0ef5caa5ffa8e88406e",
+  "hash_checked_files": 86,
+  "jsonl_rows_checked": 9710,
+  "local_dashboard_links_checked": 35,
+  "dashboard_sha256": "bc9a52470822bc48fc1ae365de3a54d637d39f2995dd3fce81e87fc0823e1a0a",
+  "verifier_source_sha256": "dd2aa743b22264fec608269e82e2967b5a2e46e9a00334dd9cefe620b3544fe6",
+  "limits": "Static integrity check; browser layout and real HE are validated separately."
+}

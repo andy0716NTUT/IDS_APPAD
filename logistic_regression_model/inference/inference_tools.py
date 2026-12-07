@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import joblib
 import numpy as np
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 FEATURE_COLS = ["User ID", "Session Duration", "Failed Attempts", "Behavioral Score"]
@@ -23,7 +27,5 @@ def load_trained_model(model_path: Path):
 
 
 def predict_probabilities(model, df: "pd.DataFrame") -> np.ndarray:
-    import pandas as pd  # noqa: F811 — lazy import, not needed by server
-
     X = df[FEATURE_COLS].values.astype(np.float32)
     return model.predict_proba(X)[:, 1]

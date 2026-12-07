@@ -27,7 +27,9 @@ COLUMN_MAPPING = {
 
 def load_records(n: int = 8) -> list[dict]:
     base_dir = Path(__file__).resolve().parents[1]
-    dataset_path = base_dir / "dataset" / "synthetic_web_auth_logs.csv"
+    dataset_path = base_dir / "data_preprocessing/output/normalize/test_normalized.csv"
+    if not dataset_path.exists():
+        raise FileNotFoundError("Run python -m scripts.prepare_demo before the routing demo")
     df = pd.read_csv(dataset_path).head(n)
 
     out: list[dict] = []
@@ -75,8 +77,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Adaptive Routing Demo")
     parser.add_argument(
         "--output",
-        default="adaptive_routing/demo_output.json",
-        help="Path to write demo results as JSON (default: adaptive_routing/demo_output.json if relative).",
+        default="output_results/adaptive-routing-demo.json",
+        help="Path to write demo results as JSON (relative to the repository root).",
     )
     parser.add_argument("--n", type=int, default=8, help="Number of records to demo (default: 8).")
     args = parser.parse_args(argv)

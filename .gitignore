@@ -22,6 +22,13 @@ frontend/dist/
 frontend/.vite/
 
 # Python tooling cache
+.pytest_cache/
+.pytest-tmp/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
@@ -35,6 +42,7 @@ output_results/
 logistic_regression_model/output_lr/
 traffic_generation/output/
 data_preprocessing/output/
+classifier/data/sensitive_feature_list.csv
 
 # APPAD runtime artifacts (explicit)
 output_results/appad_pre_inference_ciphertexts_*/
@@ -46,3 +54,21 @@ output_results/privacy_ratio_plots/
 
 # Local runtime logs/temp
 *.log
+
+# Local research tools, locks, private artifacts and resumable runs
+.tools/
+.research-runtime/
+results/raw/
+results/private/
+results/evidence-packages/
+measured-source/
+experiments/__pycache__/
+
+# Packaging and editor scratch files
+build/
+dist/
+*.egg-info/
+*.tmp
+*.bak
+*.bak_*
+*~

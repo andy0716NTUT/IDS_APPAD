@@ -1,0 +1,9 @@
+{
+  "model_sha256": "414314769b0da77ad94785ab28c6f590ae22843691c097abc0ba420854278fc3",
+  "threshold": 0.28,
+  "selected_on": "validation",
+  "metric": "F1",
+  "score_semantics": "exact sigmoid",
+  "status": "research recommendation; not applied to deployed or historical models",
+  "source_summary": "summary.json"
+}

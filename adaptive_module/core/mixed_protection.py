@@ -7,7 +7,7 @@ from classifier.core.feature_sensitivity import FeatureSensitivityClassifier
 class MixedProtectionPipeline:
     """
     根據欄位敏感度 classifier 產生的 flag (0/1)，決定資料要走
-    明文 / 假加密(未來可換成 HE) 的處理流程，達成「明文/密文並存」。
+    明文 / 真實 HE 的處理流程，達成「明文/密文並存」。
     """
 
     def __init__(self, encryptor: Any | None = None) -> None:
