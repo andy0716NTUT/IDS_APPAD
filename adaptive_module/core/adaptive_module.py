@@ -3,10 +3,7 @@ from typing import Dict, List
 
 class AdaptiveModule:
     def __init__(self, encryptor=None):
-        """
-        encryptor: 之後可以換成 CKKS encryptor
-        目前先用假加密（stub）
-        """
+        """Inject a real encryptor when protection is requested."""
         self.encryptor = encryptor
 
     def protect(
@@ -30,7 +27,6 @@ class AdaptiveModule:
         }
 
     def _encrypt(self, value):
-        #  PoC stub（之後直接換成 CKKS）
         if self.encryptor:
             return self.encryptor.encrypt(value)
-        return f"enc({value})"
+        raise RuntimeError("HE protection requires an encryptor; refusing fake ciphertext")

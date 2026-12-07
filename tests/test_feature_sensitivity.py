@@ -1,7 +1,7 @@
 """Tests for content-aware field-level sensitivity classification."""
 from __future__ import annotations
 
-from classifier.core.feature_sensitivity import FeatureSensitivityClassifier, FieldAnalysisResult
+from classifier.core.feature_sensitivity import FeatureSensitivityClassifier
 from classifier.core.field_content_rules import FieldSensitivityLevel
 
 

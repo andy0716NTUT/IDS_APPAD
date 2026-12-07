@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 from ckks_homomorphic_encryption.he_encryptor import CKKSEncryptor
-from server_module.server import TrainedModelServer, resolve_model_path
+from server_module.server import TrainedModelServer
 
 
 # ---------------------------------------------------------------------------

@@ -1,12 +1,10 @@
 """Integration tests for the inference Flask server (server_module.server_app)."""
 from __future__ import annotations
 
-import json
 
 import pytest
 from ckks_homomorphic_encryption.he_encryptor import CKKSEncryptor
-from server_module.serialization import deserialize_result, serialize_payload, serialize_result
-from server_module.server import TrainedModelServer
+from server_module.serialization import deserialize_result, serialize_payload
 from server_module.server_app import app, create_app
 
 
@@ -106,7 +104,6 @@ def test_context_empty_body(client):
 
 def test_two_clients_are_explicitly_routed_and_apps_isolated(synthetic_integration_model):
     import tenseal as ts
-    from ckks_homomorphic_encryption.he_encryptor import CKKSEncryptor
     contexts = []
     for _ in range(2):
         context = ts.context(ts.SCHEME_TYPE.CKKS, poly_modulus_degree=16384,

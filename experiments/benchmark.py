@@ -12,7 +12,6 @@ import random
 import threading
 from time import perf_counter_ns
 
-import numpy as np
 import psutil
 
 from experiments.common import ROOT, append_jsonl, environment, new_run, sha256, stage, write_json
