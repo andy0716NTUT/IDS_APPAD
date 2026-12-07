@@ -50,6 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: bash -n deployment/start_server.sh
       - run: docker build -f deployment/Dockerfile -t appad-release .
       - run: >-
           docker run --rm --entrypoint python appad-release -c

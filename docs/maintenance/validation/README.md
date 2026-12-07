@@ -8,6 +8,7 @@ lockfile. No successful result substitutes a mock for actual CKKS.
 |---|---|
 | `python -m pytest tests -q --tb=short --junitxml=.research-runtime/release-baseline.xml` | 95 passed, 0 failed, 0 skipped; 37.53 s |
 | `python -m pytest tests -q --tb=short --junitxml=.research-runtime/release-final-tests.xml` | 103 passed, 0 failed, 0 skipped; 39.39 s |
+| Clean Git export: prepare model, restore raw archive, verify hashes, then full pytest suite | 103 passed, 0 failed, 0 skipped; 39.66 s; no original ignored models/raw files copied |
 | `python -m ruff check .` | All checks passed |
 | `npm ci --ignore-scripts` / `npm run build` with Node 22 | Installation and production build passed; chunk-size warning retained |
 | `npm audit --json` | 0 vulnerabilities |
@@ -33,7 +34,7 @@ The evidence-index path and full study commands are provided in the
 
 ## Saved evidence
 
-- [Baseline JUnit](baseline-tests.xml) and [final JUnit](release-tests.xml).
+- [Baseline JUnit](baseline-tests.xml), [final JUnit](release-tests.xml), and [clean-export JUnit](clean-export-tests.xml).
 - [Core integrity](core-integrity.json), [numeric reconstruction](reconstruction.json), and [threshold reconstruction](threshold-readout.json).
 - [Live Web proxy check](web-proxy-smoke.json) and [final npm audit](npm-audit.json).
 
@@ -49,7 +50,8 @@ measurements. The four-row smoke metrics are not research performance estimates.
   assertions and tests were not weakened or removed.
 - The evidence-restore test exceeded Windows' legacy path limit inside the deep
   sandbox temp directory. Pytest now uses the dedicated ignored
-  `.research-runtime/pytest` directory. The same restore/preservation assertions
+  `.pytest-tmp` directory. A clean-export check also caught and removed the
+  original assumption that its parent directory already existed. The same restore/preservation assertions
   pass without skipping archive members.
 - The first npm advisory scan reported nine vulnerable dependency entries.
   Compatible build-tool patches/transitive updates removed them. npm's missing

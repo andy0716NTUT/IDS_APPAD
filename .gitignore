@@ -23,6 +23,7 @@ frontend/.vite/
 
 # Python tooling cache
 .pytest_cache/
+.pytest-tmp/
 .coverage
 .coverage.*
 htmlcov/

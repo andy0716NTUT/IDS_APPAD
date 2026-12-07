@@ -8,4 +8,4 @@ select = ["F"]
 [tool.pytest.ini_options]
 # Keep the nested evidence snapshot below Windows' legacy path-length limit.
 # This directory is disposable pytest output, never a research source run.
-addopts = "--basetemp=.research-runtime/pytest"
+addopts = "--basetemp=.pytest-tmp"
