@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "old_manifest_sha256": "58d183a8d97374694dea4b7146d8486498177baaacbaa9255addd5cf394ad8d7",
+  "new_manifest_sha256": "0b07d2e48acd6c40b9113e6c2e0df28d999586759492606546ffad235448bd96",
+  "comparison": "all overlapping metric dictionaries exactly equal, including null values and full confusion matrices",
+  "matched_validation_points": 19,
+  "matched_test_points": 19,
+  "matched_paired_run_threshold_records": 95,
+  "independent_sample_count_increase": 0
+}

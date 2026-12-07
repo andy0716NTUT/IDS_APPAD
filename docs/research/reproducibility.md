@@ -57,3 +57,13 @@ python -m experiments.run threshold-readout --run results/threshold-sweep/thresh
 ```
 
 此命令驗證所有study artifact hashes，從公開score exports重算兩split的19點及5個paired runs，再核對逐列decision和全部混淆矩陣，另建新的衍生readout。test曲線事後最高0.38與validation-selected0.32分開保存，不改寫舊選擇。完整93passed XML是既有測試證據，這條重建命令不冒稱重新執行pytest。較早衍生報告的連結修正前snapshot留在本機`results/private/threshold-readouts/`，數值與原始study未刪改。
+
+### 99點擴展
+
+使用`--config experiments/configs/threshold-sweep-full-v2.json`啟動完整99點sweep。對GitHub已保存證據可直接重建，不需本機ignored原raw：
+
+```powershell
+python -m experiments.run threshold-readout --run results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b --junit results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3/test-results.xml
+```
+
+此輪為95passed的測試證據，214038個decision，完整99點及NA precision皆保留。重建命令不重跑HE、訓練或pytest，也不覆寫19點歷史run。

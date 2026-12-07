@@ -105,3 +105,23 @@
 【下一步】核對追蹤與發布內容，正常commit/push至origin/codex/research-2026-11-30並核對remote SHA；保存runtime checkpoint後釋放研究鎖、返回維護。不重跑舊實驗或修改main。
 
 發布前補記：最新readout另從即將公開的score exports重算全部19點／兩split／5paired runs，與summary完全相符；不依賴本機ignored raw即可核對。5份原CKKS manifest亦隨最新readout保存。早期兩份相同數值的衍生報告snapshot移至results/private/threshold-readouts保留，公開canonical readout為threshold-readout-20261207T035357Z-86195a80；原始study／歷史raw未移除。兩張數據曲線已檢視，完整93passed證據隨public readout保存。
+
+## 2026-12-07（Asia/Taipei）｜擴展至0.01–0.99
+
+【本次研究目標】依使用者後續要求完整掃描0.01至0.99，沿用保存與GitHub研究分支發布流程。
+
+【實際完成工作】取得鎖並fetch確認clean且同步bd515b0；固定同模型與分數，新增預定v2 config／protocol、99點完整指標、source exports、全部逐threshold決策、PNG／SVG與readout。舊19點run及文件保留，方法v2.1快照後修訂v2.2。
+
+【技術決策及理由】不在已看過test後改validation max-F1與ties排序。讀取config區分凍結19／99點protocol，不把19點邊界硬編進報告或圖。新增零預測陽性情形：Precision分母零保留null／CSV空值／報告NA，圖斷線，不填0或刪掉threshold。
+
+【實驗結果】99點中test最高F1仍0.38：Precision .657143／Recall .633028／F1 .644860。validation最高F1為0.28：Precision .631250／Recall .782946／F1 .698962；此threshold的test .569343／.715596／.634146。兩者分開標記。第一96row CKKS配對在0.28有7筆分類分歧；0.01有20筆，0.50仍0筆，證實同threshold與極端分數下的activation近似差異需保留。
+
+【測試及驗收證據】新增full-grid／缺點重複點拒絕／undefined precision與CSV空值測試，target11passed、full95passed（36.46秒）。從公開score重算198個plain與990個paired metrics，獨立重建118998plain＋95040paired＝214038個decision，CM相符。與先前19點的38個plain指標與95個paired run-threshold records完全相同。兩張全範圍曲線由實際數據生成，已檢查主要圖版面。
+
+【研究可信度改善】擴大搜尋範圍後不強稱舊邊界最優，完整保留極端threshold的零分母情形、重疊結果一致性與test重用限制。不將更多threshold當更多獨立分類樣本，無新HE／latency主張。
+
+【已知問題及限制】合成資料、單split與test多次探索性使用限制不變；validation與test最佳threshold不同，不自動套用部署。CKKS raw cubic未clip，同threshold不能保證同分類。原CSV外部效度仍BLOCKED。
+
+【修改檔案】threshold_sweep／threshold_readout、full-v2 config、tests、v2.2方法與snapshot、99點完整results、新報告、README／PROGRESS／research_state／SOP。
+
+【下一步】核對所有publication bytes與links，正常commit/push研究分支，核對remote SHA、保存runtime收據、釋放鎖回到維護。

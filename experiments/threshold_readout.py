@@ -14,7 +14,7 @@ import shutil
 import xml.etree.ElementTree as ET
 
 from experiments.common import ROOT, new_run, sha256, write_json
-from experiments.threshold_sweep import paired_tables, read_jsonl, select_threshold, sweep
+from experiments.threshold_sweep import format_metric, paired_tables, read_jsonl, select_threshold, sweep
 
 
 def verify_decisions(path, expected):
@@ -68,7 +68,11 @@ def build(run_path, junit_path):
     paired_count = verify_decisions(run_path / "paired-decisions.csv", expected)
     selected = summary["selection"]["threshold"]
     # Post-hoc descriptive argmax, explicitly separate from validation selection.
-    peak = max(summary["test"], key=lambda r: (r["f1"], r["precision"], r["threshold"]))
+    peak = select_threshold(summary["test"])  # Same tie rule; descriptive test peak only.
+    count = len(summary["thresholds"])
+    low, high = min(summary["thresholds"]), max(summary["thresholds"])
+    protocol_doc = manifest.get("protocol_document", "docs/research/threshold-sweep-protocol.md")
+    protocol_name = Path(protocol_doc).name
     junit_path = Path(junit_path)
     root = ET.parse(junit_path).getroot()
     cases = list(root.iter("testcase"))
@@ -101,15 +105,16 @@ def build(run_path, junit_path):
         "validation_selected": {"threshold": selected, "score_semantics": "exact sigmoid", "objective": "validation F1"},
         "exploratory_test_peak": {"threshold": peak["threshold"], "score_semantics": "exact sigmoid", "objective": "post-hoc test F1; biased descriptive peak"},
         "deployment_applied": False, "original_model_threshold": .5})
-    compare = [summary["baseline_test"], peak, summary["selected_test"]]
-    rows = "\n".join(f"| {r['threshold']:.2f} | {r['precision']:.2%} | {r['recall']:.2%} | {r['f1']:.6f} | {r['accuracy']:.2%} | {r['confusion_matrix']} |" for r in compare)
+    compare_thresholds = list(dict.fromkeys([.5, .38, .32, peak["threshold"], selected]))
+    compare = [next(r for r in summary["test"] if r["threshold"] == t) for t in compare_thresholds]
+    rows = "\n".join(f"| {r['threshold']:.2f} | {format_metric(r['precision'],'.2%')} | {format_metric(r['recall'],'.2%')} | {format_metric(r['f1'])} | {format_metric(r['accuracy'],'.2%')} | {r['confusion_matrix']} |" for r in compare)
     paired_rows = []
-    for threshold in [.5, peak["threshold"], selected]:
+    for threshold in compare_thresholds:
         r = next(r for r in summary["paired_primary"] if r["threshold"] == threshold)
-        paired_rows.append(f"| {threshold:.2f} | {r['plaintext']['precision']:.2%} / {r['plaintext']['recall']:.2%} | {r['ckks']['precision']:.2%} / {r['ckks']['recall']:.2%} | {r['disagreements']} / {r['unique_rows']} |")
-    text = f'''# 閾值掃描結果：0.50至0.32
+        paired_rows.append(f"| {threshold:.2f} | {format_metric(r['plaintext']['precision'],'.2%')} / {format_metric(r['plaintext']['recall'],'.2%')} | {format_metric(r['ckks']['precision'],'.2%')} / {format_metric(r['ckks']['recall'],'.2%')} | {r['disagreements']} / {r['unique_rows']} |")
+    text = f'''# 閾值掃描結果：{low:.2f}至{high:.2f}（{count}點）
 
-來源run：`{run_path.name}`。本報告是完成掃描後的衍生解讀，不覆寫原run或改動validation選擇。完整38列（兩集合×19閾值）指標表、41078筆逐閾值決策與所有輸入都保存在來源run。
+來源run：`{run_path.name}`。本報告是完成掃描後的衍生解讀，不覆寫原run或改動validation選擇。完整{2*count}列（兩集合×{count}閾值）指標表、{plain_count+paired_count}筆逐閾值決策與所有輸入都保存在來源run。
 
 **本測試表中，Precision／Recall以F1平衡的最高值是閾值{peak['threshold']:.2f}。** 這是觀察完test曲線後的描述性最高值，不能把同份test的結果當無偏泛化驗證。
 
@@ -121,7 +126,7 @@ def build(run_path, junit_path):
 |---|---:|---:|---:|---:|---|
 {rows}
 
-表列順序：原基線、test事後最高F1、validation選擇。採每步0.01，不重新訓練模型，不改資料或scaler。提高Recall伴隨更多FP／較低Precision，不能稱所有指標同時改善；真實部署成本未定義。
+表列原基線、前輪0.38／0.32與本輪test事後最高F1／validation選擇，相同threshold只列一次。採每步0.01，不重新訓練模型，不改資料或scaler。提高Recall伴隨更多FP／較低Precision，不能稱所有指標同時改善；真實部署成本未定義。分母為零的Precision在JSON為null、CSV空值、報告NA，{count}點均保留。
 
 ## 96筆相同配對的CKKS補充
 
@@ -129,24 +134,25 @@ def build(run_path, junit_path):
 |---|---:|---:|---:|
 {chr(10).join(paired_rows)}
 
-這裡重用既有真CKKS分數，不是新加密或延遲實驗。5個run對同96rows的完整19點皆保存，不加成480個獨立樣本。CKKS是raw cubic，明文為精確sigmoid；不能直接保證同threshold有同語意或稱同樣最優。超界值未clip。
+這裡重用既有真CKKS分數，不是新加密或延遲實驗。5個run對同96rows的完整{count}點皆保存，不加成480個獨立樣本。CKKS是raw cubic，明文為精確sigmoid；不能直接保證同threshold有同語意或稱同樣最優。超界值未clip。
 
 ## 驗證與保存
 
-完整套件 **{len(cases)} passed**。已核對來源run全部artifact hashes，從公開source score exports重算全部明文與CKKS指標表，再從CSV逐列score重建{plain_count}筆明文decision、{paired_count}筆配對decision，與所有38組明文及190組paired metrics的CM相符。重建曲線不依賴Git-ignored舊raw資料夾或重新訓練。精確數值、原始分數、模型JSON、config、source manifest、selection、兩組PNG／SVG、逐點CSV均保存。
+完整套件 **{len(cases)} passed**。已核對來源run全部artifact hashes，從公開source score exports重算全部明文與CKKS指標表，再從CSV逐列score重建{plain_count}筆明文decision、{paired_count}筆配對decision，與所有{2*count}組明文及{2*len(manifest['config']['paired_ckks_runs'])*count}組paired metrics的CM相符。重建曲線不依賴Git-ignored舊raw資料夾或重新訓練。精確數值、原始分數、模型JSON、config、source manifest、selection、兩組PNG／SVG、逐點CSV均保存。
 
 - [完整掃描報告](../../results/threshold-sweep/{run_path.name}/README.md)
-- [完整測試集19點CSV](../../results/threshold-sweep/{run_path.name}/plaintext-test.csv)
-- [完整驗證集19點CSV](../../results/threshold-sweep/{run_path.name}/plaintext-validation.csv)
+- [完整測試集{count}點CSV](../../results/threshold-sweep/{run_path.name}/plaintext-test.csv)
+- [完整驗證集{count}點CSV](../../results/threshold-sweep/{run_path.name}/plaintext-validation.csv)
 - [來源manifest](../../results/threshold-sweep/{run_path.name}/manifest.json)
 - [本次衍生解讀與獨立核對](../../results/threshold-sweep-analysis/{output.name}/readout.json)
 - [候選閾值設定](../../results/threshold-sweep-analysis/{output.name}/research-threshold-candidates.json)
-- [預定方法](threshold-sweep-protocol.md)
+- [預定方法]({protocol_name})
 
 資料為自有合成應用sessions，test也已用於前期報告，此為探索性再評估，不代表真實企業IDS精度。既有0.5研究報告與模型保留，未用門檻調整改寫過去結果。
 '''
-    (ROOT / "docs/research/threshold-sweep-results.md").write_text(text, encoding="utf-8")
-    archive_text = text.replace("../../results/", "../../../results/").replace("(threshold-sweep-protocol.md)", "(../../../docs/research/threshold-sweep-protocol.md)")
+    report_name = "threshold-sweep-full-results.md" if count == 99 else "threshold-sweep-results.md"
+    (ROOT / "docs/research" / report_name).write_text(text, encoding="utf-8")
+    archive_text = text.replace("../../results/", "../../../results/").replace(f"({protocol_name})", f"(../../../{protocol_doc})")
     (output / "REPORT.md").write_text(archive_text, encoding="utf-8")
     write_json(output / "manifest.json", {"status": "complete", "source_manifest_sha256": info["source_manifest_sha256"],
         "artifacts_sha256": {p.relative_to(output).as_posix(): sha256(p) for p in output.rglob("*") if p.is_file()}})

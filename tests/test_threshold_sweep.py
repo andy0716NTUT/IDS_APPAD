@@ -1,7 +1,7 @@
 import pytest
 
 from experiments.model import metrics
-from experiments.threshold_sweep import paired_tables, select_threshold, sweep
+from experiments.threshold_sweep import csv_write, format_metric, paired_tables, select_threshold, sweep, validate_config
 
 
 def test_lower_threshold_changes_boundary_without_rounding_or_clipping():
@@ -54,3 +54,27 @@ def test_paired_thresholds_expose_activation_disagreement():
     assert [r["disagreements"] for r in table] == [0,1,0]
     assert table[1]["ckks"]["recall"] == 1
     assert table[1]["plaintext"]["recall"] == 0
+
+
+def test_both_frozen_protocol_grids_and_reject_missing_or_repeated_points():
+    common = {"selection_split":"validation","selection_metric":"f1","tie_break":["precision_descending","threshold_descending"]}
+    v1 = {**common,"protocol":"threshold-sweep-v1-2026-12-07","threshold_cents":list(range(50,31,-1))}
+    v2 = {**common,"protocol":"threshold-sweep-v2-full-2026-12-07","threshold_cents":list(range(1,100))}
+    assert validate_config(v1) == "threshold-sweep-v1"
+    assert validate_config(v2) == "threshold-sweep-v2"
+    for grid in [list(range(1,99)), [1,1,*range(3,100)], list(range(99,0,-1))]:
+        with pytest.raises(ValueError): validate_config({**v2,"threshold_cents":grid})
+
+
+def test_full_grid_preserves_undefined_precision_and_csv_empty_value(tmp_path):
+    import csv
+    rows = [{"sample_key":"a","label":0,"score":.2},{"sample_key":"b","label":1,"score":.8}]
+    table = sweep(rows, [t/100 for t in range(1,100)])
+    assert len(table) == 99 and table[0]["threshold"] == .01 and table[-1]["threshold"] == .99
+    assert table[0]["precision"] == .5 and table[0]["recall"] == 1
+    assert table[-1]["precision"] is None and table[-1]["recall"] == 0 and table[-1]["f1"] == 0
+    assert format_metric(table[-1]["precision"]) == "NA"
+    output = tmp_path/"scores.csv"
+    csv_write(output,[{"threshold":r["threshold"],"precision":r["precision"]} for r in table])
+    with output.open(newline="") as f: exported = list(csv.DictReader(f))
+    assert len(exported) == 99 and exported[-1]["precision"] == ""

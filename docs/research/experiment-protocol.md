@@ -1,4 +1,10 @@
-# IDS_APPAD A1 v2.1 實驗方法與驗收規格
+# IDS_APPAD A1 v2.2 實驗方法與驗收規格
+
+## 2026-12-07 v2.2：全範圍99點閾值研究
+
+依使用者後續要求擴大至0.01–0.99、步長0.01，配置與量測前定義見`threshold-sweep-full-protocol.md`；v2.1快照保存在`history/experiment-protocol-v2.1-pre-full-threshold-sweep.md`。原模型、scaler、split、分數、selection排序不變，原19點run不覆寫。新增高閾值零預測陽性的Precision NA處理與測試，完整保留99點。
+
+驗證集max-F1選擇變為0.28；test事後max-F1仍0.38，分開報告，不因test最佳值改選擇規則。所有與原19點重疊的明文及5個paired run指標完全相同，沒有增加獨立分類樣本數。新研究仍為合成資料／已用test的探索性重評，沒有重新加密、調整CKKS安全參數或覆寫部署default。發布沿用已授權的正常研究分支push。
 
 ## 2026-12-07 v2.1：新增使用者授權的閾值研究
 

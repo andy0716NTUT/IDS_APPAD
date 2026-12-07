@@ -37,6 +37,23 @@ def select_threshold(validation_table):
     return max(usable, key=lambda r: (r["f1"], r["precision"] if r["precision"] is not None else -1, r["threshold"]))
 
 
+def validate_config(config):
+    protocols = {"threshold-sweep-v1-2026-12-07": (list(range(50,31,-1)), "threshold-sweep-v1"),
+                 "threshold-sweep-v2-full-2026-12-07": (list(range(1,100)), "threshold-sweep-v2")}
+    if config.get("protocol") not in protocols:
+        raise ValueError("unsupported frozen threshold protocol")
+    grid, prefix = protocols[config["protocol"]]
+    if (config.get("threshold_cents") != grid or config.get("selection_split") != "validation"
+            or config.get("selection_metric") != "f1"
+            or config.get("tie_break") != ["precision_descending", "threshold_descending"]):
+        raise ValueError("grid / validation selection differs from frozen protocol")
+    return prefix
+
+
+def format_metric(value, spec=".6f"):
+    return "NA" if value is None else format(value, spec)
+
+
 def csv_write(path, rows):
     rows = list(rows)
     if not rows:
@@ -140,12 +157,12 @@ def paired_tables(rows, run_names, thresholds):
 def build(config_path, output=ROOT / "results/threshold-sweep"):
     config_path = Path(config_path).resolve()
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    if config["threshold_cents"] != list(range(50, 31, -1)) or config["selection_split"] != "validation" or config["selection_metric"] != "f1":
-        raise ValueError("this frozen protocol requires 19 thresholds, validation F1 selection")
-    run = new_run(output, "threshold-sweep-v1")
+    prefix = validate_config(config)
+    run = new_run(output, prefix)
     info = {"schema_version": 1, "status": "running", "created_at": datetime.now(timezone(timedelta(hours=8))).isoformat(),
             "config": config, "config_sha256": sha256(config_path), "environment": environment(),
-            "protocol_sha256": sha256(ROOT / "docs/research/threshold-sweep-protocol.md"),
+            "protocol_document": config.get("protocol_document", "docs/research/threshold-sweep-protocol.md"),
+            "protocol_sha256": sha256(ROOT / config.get("protocol_document", "docs/research/threshold-sweep-protocol.md")),
             "command": ["python", "-m", "experiments.run", "threshold-sweep", "--config", config_path.relative_to(ROOT).as_posix()],
             "scope": "synthetic sessions; fixed models and splits; score reuse only, no new HE timing; no deployment default change"}
     write_json(run / "manifest.json", info)
@@ -193,7 +210,7 @@ def build(config_path, output=ROOT / "results/threshold-sweep"):
         selected = next(r for r in test if r["threshold"] == chosen["threshold"])
         summary = {"protocol": config["protocol"], "thresholds": thresholds, "selection": {"split": "validation", "metric": "f1", "threshold": chosen["threshold"]},
                    "validation": validation, "test": test, "baseline_test": baseline, "selected_test": selected,
-                   "delta_test": {name: selected[name]-baseline[name] for name in ["precision", "recall", "f1", "accuracy"]},
+                   "delta_test": {name: selected[name]-baseline[name] if selected[name] is not None and baseline[name] is not None else None for name in ["precision", "recall", "f1", "accuracy"]},
                    "selected_at_boundary": chosen["threshold"] in [thresholds[0], thresholds[-1]],
                    "paired_primary_run": config["paired_ckks_runs"][0], "paired_primary": primary,
                    "paired_all_runs": ckks, "independent_test_rows": len([r for r in rows if r["split"] == "test"]),
@@ -225,13 +242,19 @@ def plots(run, summary):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
+    thresholds = summary["thresholds"]
+    increasing = thresholds[0] < thresholds[-1]
+    limits = (min(thresholds)-.005, max(thresholds)+.005)
+    if not increasing:
+        limits = limits[::-1]
+    ticks = sorted(set([min(thresholds), max(thresholds), *[t/100 for t in range(10,100,10) if min(thresholds) <= t/100 <= max(thresholds)]]))
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     for ax, split in zip(axes, ["validation", "test"]):
         values = summary[split]
         for metric, color in [("precision", "#167c80"), ("recall", "#c25b27"), ("f1", "#375d8a")]:
-            ax.plot(summary["thresholds"], [r[metric] for r in values], "o-", markersize=3, label=metric, color=color)
+            ax.plot(thresholds, [np.nan if r[metric] is None else r[metric] for r in values], "o-", markersize=3, label=metric, color=color)
         ax.axvline(summary["selection"]["threshold"], linestyle="--", color="#555", label="validation-selected")
-        ax.set(xlim=(.505, .315), ylim=(0, 1), xlabel="Decision threshold (decreasing)", ylabel="Score",
+        ax.set(xlim=limits, xticks=ticks, ylim=(0, 1), xlabel="Decision threshold", ylabel="Score",
                title=f"Synthetic {split} · {values[0]['n']} unique sessions")
         ax.grid(alpha=.2); ax.legend(fontsize=9)
     fig.tight_layout()
@@ -242,9 +265,9 @@ def plots(run, summary):
     values = summary["paired_primary"]
     for ax, mode in zip(axes, ["plaintext", "ckks"]):
         for metric, color in [("precision", "#167c80"), ("recall", "#c25b27"), ("f1", "#375d8a")]:
-            ax.plot(summary["thresholds"], [r[mode][metric] for r in values], "o-", markersize=3, label=metric, color=color)
+            ax.plot(thresholds, [np.nan if r[mode][metric] is None else r[mode][metric] for r in values], "o-", markersize=3, label=metric, color=color)
         ax.axvline(summary["selection"]["threshold"], linestyle="--", color="#555")
-        ax.set(xlim=(.505, .315), ylim=(0, 1), xlabel="Raw score decision threshold", ylabel="Score",
+        ax.set(xlim=limits, xticks=ticks, ylim=(0, 1), xlabel="Raw score decision threshold", ylabel="Score",
                title=f"{mode} · same {summary['independent_ckks_test_rows']} unique test sessions")
         ax.grid(alpha=.2); ax.legend(fontsize=9)
     fig.tight_layout()
@@ -255,12 +278,14 @@ def plots(run, summary):
 
 def report(run, summary):
     def table(rows):
-        return "\n".join(f"| {r['threshold']:.2f} | {r['precision']:.6f} | {r['recall']:.6f} | {r['f1']:.6f} | {r['false_positive_rate']:.6f} | {r['confusion_matrix']} |" for r in rows)
+        return "\n".join(f"| {r['threshold']:.2f} | {format_metric(r['precision'])} | {format_metric(r['recall'])} | {format_metric(r['f1'])} | {format_metric(r['false_positive_rate'])} | {r['confusion_matrix']} |" for r in rows)
+    count = len(summary["thresholds"])
+    low, high = min(summary["thresholds"]), max(summary["thresholds"])
     selected = summary["selection"]["threshold"]
     pair = next(r for r in summary["paired_primary"] if r["threshold"] == selected)
-    text = f'''# 閾值從0.50降至0.32：完整量測結果
+    text = f'''# 閾值掃描{low:.2f}至{high:.2f}：完整量測結果
 
-Run `{run.name}`。固定原with_user_id模型與scaler，19個閾值、步長0.01。分類為raw score >= threshold。這是既有合成session分數的再評估，不是重新訓練或新HE效能實驗。
+Run `{run.name}`。固定原with_user_id模型與scaler，{count}個閾值、步長0.01。分類為raw score >= threshold。這是既有合成session分數的再評估，不是重新訓練或新HE效能實驗。分母為零的Precision保存null／CSV空值／此表NA，不刪除該點。
 
 **驗證集F1最高的閾值：{selected:.2f}。** 同分取Precision較高、再取較高閾值。selection.json先於test掃描寫出；沒有用test挑選。最佳落在搜尋邊界：{summary['selected_at_boundary']}，只稱本範圍內最佳。
 
@@ -280,7 +305,7 @@ Run `{run.name}`。固定原with_user_id模型與scaler，19個閾值、步長0.
 
 ## 真CKKS既有配對的再評估
 
-第一正式run `{summary['paired_primary_run']}` 的96個相同test rows：selected={selected:.2f}時，明文Precision={pair['plaintext']['precision']:.6f}／Recall={pair['plaintext']['recall']:.6f}／F1={pair['plaintext']['f1']:.6f}；CKKS Precision={pair['ckks']['precision']:.6f}／Recall={pair['ckks']['recall']:.6f}／F1={pair['ckks']['f1']:.6f}；分類分歧{pair['disagreements']}/96。其他4個run只檢查穩定性，不能加成480個獨立分類樣本。每個run的19點均保存於paired-all-runs.csv／summary.json。
+第一正式run `{summary['paired_primary_run']}` 的96個相同test rows：selected={selected:.2f}時，明文Precision={format_metric(pair['plaintext']['precision'])}／Recall={format_metric(pair['plaintext']['recall'])}／F1={format_metric(pair['plaintext']['f1'])}；CKKS Precision={format_metric(pair['ckks']['precision'])}／Recall={format_metric(pair['ckks']['recall'])}／F1={format_metric(pair['ckks']['f1'])}；分類分歧{pair['disagreements']}/96。其他4個run只檢查穩定性，不能加成480個獨立分類樣本。每個run的{count}點均保存於paired-all-runs.csv／summary.json。
 
 CKKS score為encrypted cubic解密值，明文為精確sigmoid，兩者threshold語意不保證等價。原始超界值保留、不clip；無新加密、無新latency測量。推薦值只依明文validation選出，不稱CKKS最優或自動部署。
 
@@ -288,7 +313,7 @@ CKKS score為encrypted cubic解密值，明文為精確sigmoid，兩者threshold
 
 - config.json、manifest.json：固定規格、命令、環境、Git/source/data/model hashes與所有artifact hashes。
 - source/model.json、model-manifest.json、plaintext-scores.jsonl、paired-scores.jsonl：本次完整數值輸入，只含自有合成資料，無key／context／ciphertext body或歷史未知授權CSV。
-- plaintext-validation.csv、plaintext-test.csv、paired-all-runs.csv：完整19點指標。
+- plaintext-validation.csv、plaintext-test.csv、paired-all-runs.csv：完整{count}點指標。
 - plaintext-decisions.csv、paired-decisions.csv：所有樣本在所有threshold的決策，可核對混淆矩陣。
 - selection.json、recommended-threshold.json：驗證集選擇與研究推薦，原model threshold=0.5未覆寫。
 - PNG220dpi／SVG：由上述實際數據產生的曲線。

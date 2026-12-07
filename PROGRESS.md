@@ -2,6 +2,13 @@
 
 最後更新：2026-12-07（Asia/Taipei）。目前分支 `codex/research-2026-11-30`，接手 SHA `5553048`，正式量測基線 `19ce64c`。**本機受控研究已完成；新增使用者授權的閾值掃描已完成；本批成果獲正常push研究分支授權，發布狀態以remote SHA核對。外部效度與部署限制不冒稱完成。**
 
+## 2026-12-07 全範圍99點（接續19點，不覆寫）
+
+- 新run：`results/threshold-sweep/threshold-sweep-v2-20261207T052115Z-c048061b/`；readout：`results/threshold-sweep-analysis/threshold-readout-20261207T052243Z-c56253e3/`。範圍0.01–0.99含兩端、步長0.01，共99點；同模型／scaler／split／scores，不重訓或重新加密。
+- Test595rows的最高F1仍為0.38：Precision65.71%／Recall63.30%／F1 .644860；validation最高F1改為0.28，該值的test為56.93%／71.56%／.634146。test事後峰值與validation選擇分開，無部署default變更。
+- 完整95tests通過；公開score exports重算198個明文／990個paired指標，核對118998＋95040＝214038筆逐threshold decision。與原19點重疊的全部指標完全相同。高閾值無預測陽性的Precision保存null／空值／NA，不移除點或填0。
+- 方法v2.1保存快照後修訂v2.2；完整報告見`docs/research/threshold-sweep-full-results.md`。所有新增數據沿用本次授權正常push研究分支，SHA驗證收據存於runtime checkpoint；不force、merge main或發布服務。
+
 ## 2026-12-07 閾值掃描
 
 - 原模型／scaler／split固定，0.50→0.32，每0.01共19點。以validation F1預先選0.32；595筆test的事後F1最高是0.38，明確標記探索性峰值，不改稱validation選出。

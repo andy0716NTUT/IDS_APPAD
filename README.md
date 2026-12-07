@@ -1,5 +1,9 @@
 # IDS_APPAD
 
+## 全範圍閾值更新（2026-12-07）
+
+已完成**0.01–0.99、每0.01共99點**。[完整99點結果](docs/research/threshold-sweep-full-results.md)保存Precision／Recall／F1、CSV、逐列決策與圖表。595筆合成test sessions的最高F1仍在**0.38**（65.71%／63.30%／.644860）；validation選出的值為**0.28**，其test表現為56.93%／71.56%／.634146。兩種「最佳」分開標示，未覆寫原0.5模型。95tests通過、214038筆逐閾值decision重建核對，所有19點重疊結果保持相同；零預測陽性的Precision以NA保留。
+
 ## 閾值研究更新（2026-12-07）
 
 已固定原模型，從0.50到0.32每0.01完整掃描19點並保存Precision／Recall／F1及所有逐列決策。[完整閾值結果](docs/research/threshold-sweep-results.md)包含全部CSV、輸入模型與分數、原始manifest、PNG／SVG及CKKS配對。
