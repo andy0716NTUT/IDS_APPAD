@@ -1,6 +1,6 @@
 # APPAD
 
-**Adaptive Privacy-Preserving Anomaly Detection**  
+**Adaptive Privacy-Preserving Anomaly Detection**
 自適應隱私保護異常偵測系統
 
 APPAD studies the trade-offs between privacy, detection quality and computational cost for authentication sessions. A client classifies sensitivity, encodes features and selects plaintext or mixed homomorphic protection. A server evaluates logistic regression; the client retains the private key and makes the final decision.
